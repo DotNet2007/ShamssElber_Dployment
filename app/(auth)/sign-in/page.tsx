@@ -1,684 +1,789 @@
-// // "use client";
-
-// // import { useState } from "react";
-// // import { useRouter } from "next/navigation";
-// // import { useAuth } from "@/app/context/AuthContext";
-
-// // export default function LoginPage() {
-// //   const router = useRouter();
-// //   const { login } = useAuth();
-
-// //   const [username, setUsername] = useState("");
-// //   const [password, setPassword] = useState("");
-
-// //   const handleLogin = () => {
-// //     // Temporary login
-// //     // Later this will call your API
-
-// //     if (username === "admin" && password === "123") {
-// //       login({
-// //         id: 1,
-// //         username: "admin",
-// //         name: "Administrator",
-// //         role: "admin",
-// //       });
-
-// //       router.push("/");
-// //     } else {
-// //       alert("اسم المستخدم أو كلمة المرور غير صحيحة");
-// //     }
-// //   };
-
-// //   return (
-// //     <div className="flex min-h-screen items-center justify-center">
-// //       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow">
-// //         <h1 className="mb-6 text-2xl font-bold">
-// //           تسجيل الدخول
-// //         </h1>
-
-// //         <input
-// //           type="text"
-// //           placeholder="اسم المستخدم"
-// //           value={username}
-// //           onChange={(e) => setUsername(e.target.value)}
-// //           className="mb-4 w-full rounded-lg border p-3"
-// //         />
-
-// //         <input
-// //           type="password"
-// //           placeholder="كلمة المرور"
-// //           value={password}
-// //           onChange={(e) => setPassword(e.target.value)}
-// //           className="mb-6 w-full rounded-lg border p-3"
-// //         />
-
-// //         <button
-// //           onClick={handleLogin}
-// //           className="w-full rounded-lg bg-blue-600 p-3 text-white"
-// //         >
-// //           تسجيل الدخول
-// //         </button>
-// //       </div>
-// //     </div>
-// //   );
-// // }
-
-
 // "use client";
 
 // import axios from "axios";
 // import { useFormik } from "formik";
+// import Image from "next/image";
 // import Link from "next/link";
 // import { useRouter } from "next/navigation";
-// import React, { useState } from "react";
+// import { useState } from "react";
 // import * as Yup from "yup";
 // import { jwtDecode } from "jwt-decode";
 // import type { User as IUser } from "../../interface/auth-interface";
-
 // import {
-//   FileText,
-//   Languages,
 //   User,
 //   Lock,
-//   LogIn,
 //   CircleAlert,
+//   Eye,
+//   EyeOff,
+//   Sun,
+//   Moon,
+//   Archive,
+//   FileText,
+//   Video,
+//   Headphones,
+//   Image as ImageIcon,
+//   ArrowLeft,
 // } from "lucide-react";
 
 // import { useAuth } from "@/app/context/AuthContext";
-
-
+// import { useSavedTheme } from "@/app/components/Layout/navbar";
 
 // export default function SignInPage() {
 //   const auth = useAuth();
 //   const router = useRouter();
 
-//   const [errors, setErrors] = useState<any>(null);
+//   const [errors, setErrors] = useState<string | null>(null);
 //   const [isLoading, setIsLoading] = useState(false);
+//   const [showPassword, setShowPassword] = useState(false);
+//   const darkMode = useSavedTheme();
 
-//   // =========================
-//   // Validation
-//   // =========================
+//   const handleThemeToggle = () => {
+//     const nextTheme = !darkMode;
+//     const themeValue = nextTheme ? "dark" : "light";
+
+//     localStorage.setItem("shamssElber-theme", themeValue);
+//     document.documentElement.classList.toggle("dark", nextTheme);
+//     window.dispatchEvent(new Event("shamssElber-theme-change"));
+//   };
 
 //   const validationSchema = Yup.object({
-//     UserName: Yup.string()
-//       .required("UserName is required"),
-
-//     Password: Yup.string()
-//       .required("Password is required")
-//     //   .min(6, "Password must be at least 6 characters")
-//     //   .max(30, "Password must be at most 30 characters")
-//     //   .matches(
-//     //     /^[a-zA-Z0-9]{6,30}$/,
-//     //     "Password must be 6-30 characters and contain only letters and numbers"
-//     //   ),
+//     UserName: Yup.string().required("من فضلك أدخل اسم المستخدم"),
+//     Password: Yup.string().required("من فضلك أدخل كلمة المرور"),
 //   });
 
-//   // =========================
-//   // Login
-//   // =========================
-
-//  async function handleLogin(values: { UserName: string; Password: string;}) {
+//   async function handleLogin(values: {
+//     UserName: string;
+//     Password: string;
+//   }) {
 //     try {
-//         setErrors(null);
-//         setIsLoading(true);
+//       setErrors(null);
+//       setIsLoading(true);
 
-//         const response = await axios.post(
+//       const response = await axios.post(
 //         `${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`,
 //         values
-//         );
+//       );
 
-//         const token = response.data.token;
+//       const token = response.data.token;
 
-//         // Save token
-//         localStorage.setItem("userToken", token);
+//       if (!token) {
+//         throw new Error("لم يتم استلام رمز الدخول من الخادم");
+//       }
 
-//         // Decode JWT
-//         const decoded = jwtDecode<IUser>(token);
+//       localStorage.setItem("userToken", token);
 
-//         console.log("Logged user:", response);
+//       const decoded = jwtDecode<IUser>(token);
+//       auth?.login(decoded);
 
-//         // Save user in AuthContext
-//         auth?.login(decoded);
-
-//         // Redirect
-//         if (response.status === 200) {
+//       if (response.status === 200) {
 //         router.push("/");
-//         }
-//     } catch (err: any) {
+//       }
+//     } catch (err: unknown) {
+//       if (axios.isAxiosError(err)) {
+//         const message = err.response?.data?.message;
+
 //         setErrors(
-//         err.response?.data?.message ||
-//             err.response?.data ||
-//             "Invalid email or password"
+//           typeof message === "string"
+//             ? message
+//             : typeof err.response?.data === "string"
+//               ? err.response.data
+//               : "اسم المستخدم أو كلمة المرور غير صحيحة"
 //         );
+//       } else {
+//         setErrors(
+//           err instanceof Error
+//             ? err.message
+//             : "حدث خطأ غير متوقع. حاول مرة أخرى."
+//         );
+//       }
 //     } finally {
-//         setIsLoading(false);
+//       setIsLoading(false);
 //     }
-//     }
-//   // =========================
-//   // Formik
-//   // =========================
+//   }
 
 //   const formik = useFormik({
 //     initialValues: {
 //       UserName: "",
 //       Password: "",
 //     },
-
 //     validationSchema,
-
 //     onSubmit: handleLogin,
 //   });
 
+//   const pageBackground = darkMode
+//     ? "bg-[#000000] text-[#F5F5F5]"
+//     : "bg-[#F5F7FA] text-[#253746]";
+
+//   const formPanel = darkMode
+//     ? "bg-[#080808] text-[#F5F5F5]"
+//     : "bg-white text-[#253746]";
+
+//   const mutedText = darkMode ? "text-[#A3A3A3]" : "text-[#718096]";
+//   const inputShell = darkMode
+//     ? "border-[#334554] bg-[#000000] text-[#F5F5F5] placeholder:text-[#718096]"
+//     : "border-[#DCE4EB] bg-white text-[#253746] placeholder:text-[#9AA7B4]";
+
 //   return (
-//     <div
-//       dir="ltr"
-//       className="
-//         min-h-screen
-//         bg-[#080d1a]
-//         text-[#f8fafc]
-//         relative
-//         overflow-hidden
-//       "
+//     <main
+//       dir="rtl"
+//       lang="ar"
+//       className={`grid min-h-screen grid-cols-[minmax(430px,44%)_1fr] font-[Tajawal,sans-serif] transition-colors duration-300 max-[980px]:grid-cols-[minmax(400px,52%)_1fr] max-[760px]:block ${pageBackground}`}
 //     >
-//       {/* ===================================================== */}
-//       {/* Background Glow */}
-//       {/* ===================================================== */}
-
-//       <div
-//         className="
-//           pointer-events-none
-//           absolute
-//           left-[-10%]
-//           top-[-10%]
-//           h-[400px]
-//           w-[400px]
-//           rounded-full
-//           bg-blue-500/20
-//           blur-[100px]
-//         "
-//       />
-
-//       <div
-//         className="
-//           pointer-events-none
-//           absolute
-//           bottom-[-10%]
-//           right-[-10%]
-//           h-[400px]
-//           w-[400px]
-//           rounded-full
-//           bg-indigo-500/20
-//           blur-[100px]
-//         "
-//       />
-
-//       {/* ===================================================== */}
-//       {/* Glass Navbar */}
-//       {/* ===================================================== */}
-
-//       <nav
-//         className="
-//           fixed
-//           left-1/2
-//           top-5
-//           z-50
-//           flex
-//           h-[68px]
-//           w-[calc(100%-48px)]
-//           max-w-[1180px]
-//           -translate-x-1/2
-//           items-center
-//           justify-between
-//           rounded-[18px]
-//           border
-//           border-white/10
-//           bg-slate-900/50
-//           px-[22px]
-//           shadow-[0_8px_32px_rgba(0,0,0,0.22)]
-//           backdrop-blur-[18px]
-//         "
-//       >
-//         {/* Brand */}
-
-//         <Link
-//           href="/login"
-//           className="
-//             flex
-//             items-center
-//             gap-[11px]
-//             text-[#f8fafc]
-//             no-underline
-//             transition
-//             hover:opacity-90
-//           "
-//         >
-//           <div
-//             className="
-//               flex
-//               h-10
-//               w-10
-//               items-center
-//               justify-center
-//               rounded-[11px]
-//               bg-gradient-to-br
-//               from-[#3b82f6]
-//               to-[#6366f1]
-//               shadow-[0_8px_20px_rgba(59,130,246,0.25)]
-//             "
+//       {/* Login panel */}
+//       <section className={`relative flex min-h-screen flex-col px-[clamp(28px,5vw,76px)] pb-5 pt-7 max-[760px]:min-h-screen max-[760px]:px-6 ${formPanel}`}>
+//         {/* Theme control */}
+//         <div className="absolute left-5 right-5 top-5 z-10 flex items-center justify-start">
+//           <button
+//             type="button"
+//             aria-label={darkMode ? "تفعيل الوضع الفاتح" : "تفعيل الوضع الداكن"}
+//             aria-pressed={darkMode}
+//             onClick={handleThemeToggle}
+//             className={`grid h-10 w-10 place-items-center rounded-xl border transition ${
+//               darkMode
+//                 ? "border-[#303030] bg-[#151515] text-[#fbbd02] hover:bg-[#202020]"
+//                 : "border-[#DCE4EB] bg-white text-[#193B50] hover:bg-[#EDF2F6]"
+//             }`}
 //           >
-//             <FileText size={21} strokeWidth={2} />
-//           </div>
-
-//           <div className="flex flex-col gap-[2px]">
-//             <strong className="text-[15px] font-bold leading-none">
-//               Archive
-//             </strong>
-
-//             <span className="text-[9px] tracking-[0.3px] text-[#94a3b8]">
-//               DOCUMENT MANAGEMENT
-//             </span>
-//           </div>
-//         </Link>
-
-//         {/* Language */}
-
-//         <div
-//           className="
-//             flex
-//             h-[38px]
-//             items-center
-//             gap-2
-//             rounded-[9px]
-//             border
-//             border-white/10
-//             bg-white/[0.06]
-//             px-[11px]
-//             text-[#cbd5e1]
-//             transition
-//             hover:border-white/20
-//             hover:bg-white/10
-//           "
-//         >
-//           <Languages
-//             size={16}
-//             className="text-[#94a3b8]"
-//           />
-
-//           <select
-//             defaultValue="en"
-//             className="
-//               cursor-pointer
-//               appearance-none
-//               border-none
-//               bg-transparent
-//               p-0
-//               text-[12px]
-//               text-[#cbd5e1]
-//               outline-none
-//             "
-//           >
-//             <option
-//               value="en"
-//               className="bg-[#0f172a] text-white"
-//             >
-//               English
-//             </option>
-
-//             <option
-//               value="ar"
-//               className="bg-[#0f172a] text-white"
-//             >
-//               العربية
-//             </option>
-//           </select>
+//             {darkMode ? <Sun size={17} /> : <Moon size={17} />}
+//           </button>
 //         </div>
-//       </nav>
 
-//       {/* ===================================================== */}
-//       {/* Main */}
-//       {/* ===================================================== */}
+//         {/* Brand */}
+//         <div className="mt-12 flex items-center justify-center">
+//           <Link
+//             href="/"
+//             aria-label="الصفحة الرئيسية لأرشيف شمس البر"
+//             className="flex items-center justify-center transition hover:opacity-80"
+//           >
+//             <Image
+//               src={darkMode ? "/white-text-logo.png" : "/black-text-logo.png"}
+//               alt="شعار أرشيف شمس البر"
+//               width={808}
+//               height={332}
+//               priority
+//               className="h-auto w-full max-w-55 object-contain"
+//             />
+//           </Link>
+//         </div>
 
-//       <main
-//         className="
-//           relative
-//           flex
-//           min-h-screen
-//           items-center
-//           justify-center
-//           px-6
-//           pb-8
-//           pt-[115px]
-//         "
-//       >
-//         <div className="w-full max-w-[430px]">
+//         <form
+//           onSubmit={formik.handleSubmit}
+//           noValidate
+//           className="my-auto w-full max-w-97.5 self-center py-9 max-[760px]:py-11"
+//         >
+//           <div className="mb-7">
+//             <span className={`mb-2 inline-flex items-center gap-2 text-[20px] font-bold ${darkMode ? "text-[#fbbd02]" : "text-black"}`}>
+//               أهلاً بعودتك، أيها المبدع!
+//             </span>
+//             {/* <h1 className="text-2xl font-bold leading-snug sm:text-3xl">
+//               سجّل الدخول إلى حسابك
+//             </h1> */}
+//             <p className={`mt-2 text-sm leading-6 ${mutedText}`}>
+//              سجّل الدخول للمتابعة إلى حسابك
+//             </p>
+//           </div>
 
-//           {/* ================================================= */}
-//           {/* Brand */}
-//           {/* ================================================= */}
-
-//           <div className="mb-7 text-center">
+//           {errors && (
 //             <div
-//               className="
-//                 mx-auto
-//                 mb-[18px]
-//                 flex
-//                 h-[68px]
-//                 w-[68px]
-//                 items-center
-//                 justify-center
-//                 rounded-[18px]
-//                 bg-gradient-to-br
-//                 from-[#3b82f6]
-//                 to-[#6366f1]
-//                 shadow-[0_18px_40px_rgba(59,130,246,0.25)]
-//               "
+//               role="alert"
+//               className={`mb-5 flex items-center gap-2.5 rounded-xl border px-3.5 py-3 text-sm ${
+//                 darkMode
+//                   ? "border-red-400/20 bg-red-400/10 text-red-300"
+//                   : "border-red-200 bg-red-50 text-red-700"
+//               }`}
 //             >
-//               <FileText
-//                 size={34}
+//               <CircleAlert size={17} className="shrink-0" />
+//               <span>{errors}</span>
+//             </div>
+//           )}
+
+//           <div className="mb-5">
+//             <label
+//               htmlFor="UserName"
+//               className={`mb-2 block text-xs font-semibold ${
+//                 darkMode ? "text-[#F5F5F5]" : "text-[#4A5968]"
+//               }`}
+//             >
+//               اسم المستخدم
+//             </label>
+
+//             <div className="relative">
+//               <User
+//                 size={18}
 //                 strokeWidth={1.8}
+//                 className={`pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 ${mutedText}`}
+//               />
+//               <input
+//                 id="UserName"
+//                 name="UserName"
+//                 type="text"
+//                 autoComplete="username"
+//                 placeholder="أدخل اسم المستخدم"
+//                 value={formik.values.UserName}
+//                 onChange={formik.handleChange}
+//                 onBlur={formik.handleBlur}
+//                 aria-invalid={Boolean(
+//                   formik.errors.UserName && formik.touched.UserName
+//                 )}
+//                 className={`h-12 w-full rounded-[10px] border pr-11.5 pl-3.5 text-sm outline-none transition hover:border-[#A8BAC9] focus:border-[#f94c03] focus:ring-2 focus:ring-[#f94c03]/20 ${
+//                   inputShell
+//                 }`}
 //               />
 //             </div>
 
-//             <h1
-//               className="
-//                 text-[28px]
-//                 font-bold
-//                 tracking-[-0.6px]
-//               "
-//             >
-//               Archive
-//             </h1>
-
-//             <p className="mt-2 text-[14px] text-[#94a3b8]">
-//               Document Management System
-//             </p>
-//           </div>
-
-//           {/* ================================================= */}
-//           {/* Login Card */}
-//           {/* ================================================= */}
-
-//           <div
-//             className="
-//               rounded-[20px]
-//               border
-//               border-white/[0.12]
-//               bg-[rgba(15,23,42,0.88)]
-//               p-[34px]
-//               shadow-[0_25px_70px_rgba(0,0,0,0.45)]
-//               backdrop-blur-[18px]
-//             "
-//           >
-//             <h2 className="mb-[7px] text-[22px] font-bold">
-//               Welcome Back
-//             </h2>
-
-//             <p className="mb-7 text-[14px] text-[#94a3b8]">
-//               Sign in to access your account
-//             </p>
-
-//             {/* ================================================= */}
-//             {/* API Error */}
-//             {/* ================================================= */}
-
-//             {errors && (
-//               <div
-//                 className="
-//                   mb-5
-//                   flex
-//                   items-center
-//                   gap-2.5
-//                   rounded-[10px]
-//                   border
-//                   border-red-500/25
-//                   bg-red-500/[0.08]
-//                   px-[14px]
-//                   py-3
-//                   text-[13px]
-//                   text-red-300
-//                 "
-//               >
-//                 <CircleAlert
-//                   size={17}
-//                   className="shrink-0"
-//                 />
-
-//                 <span>
-//                   {typeof errors === "string"
-//                     ? errors
-//                     : "Login failed"}
-//                 </span>
-//               </div>
+//             {formik.errors.UserName && formik.touched.UserName && (
+//               <p className="mt-2 text-xs text-red-500">
+//                 {formik.errors.UserName}
+//               </p>
 //             )}
-
-//             {/* ================================================= */}
-//             {/* Form */}
-//             {/* ================================================= */}
-
-//             <form
-//               onSubmit={formik.handleSubmit}
-//               className="space-y-5"
-//             >
-//               {/* Email */}
-
-//               <div>
-//                 <label
-//                   htmlFor="UserName"
-//                   className="
-//                     mb-2
-//                     block
-//                     text-[13px]
-//                     font-semibold
-//                     text-[#cbd5e1]
-//                   "
-//                 >
-//                   UserName
-//                 </label>
-
-//                 <div className="relative">
-//                   <User
-//                     size={18}
-//                     strokeWidth={1.8}
-//                     className="
-//                       pointer-events-none
-//                       absolute
-//                       left-[15px]
-//                       top-1/2
-//                       -translate-y-1/2
-//                       text-[#64748b]
-//                     "
-//                   />
-
-//                   <input
-//                     id="UserName"
-//                     name="UserName"
-//                     type="UserName"
-//                     autoComplete="UserName"
-//                     placeholder="Enter your UserName"
-//                     value={formik.values.UserName}
-//                     onChange={formik.handleChange}
-//                     onBlur={formik.handleBlur}
-//                     className="
-//                       h-12
-//                       w-full
-//                       rounded-[10px]
-//                       border
-//                       border-[#334155]
-//                       bg-[#0b1220]
-//                       pl-[46px]
-//                       pr-[14px]
-//                       text-[14px]
-//                       text-[#f8fafc]
-//                       outline-none
-//                       transition
-//                       placeholder:text-[#64748b]
-//                       hover:border-[#475569]
-//                       focus:border-[#3b82f6]
-//                       focus:bg-[#0d1628]
-//                       focus:ring-[3px]
-//                       focus:ring-blue-500/10
-//                     "
-//                   />
-//                 </div>
-
-//                 {formik.errors.UserName &&
-//                   formik.touched.UserName && (
-//                     <div className="mt-2 text-[12px] text-red-400">
-//                       {formik.errors.UserName}
-//                     </div>
-//                   )}
-//               </div>
-
-//               {/* Password */}
-
-//               <div>
-//                 <label
-//                   htmlFor="Password"
-//                   className="
-//                     mb-2
-//                     block
-//                     text-[13px]
-//                     font-semibold
-//                     text-[#cbd5e1]
-//                   "
-//                 >
-//                   Password
-//                 </label>
-
-//                 <div className="relative">
-//                   <Lock
-//                     size={18}
-//                     strokeWidth={1.8}
-//                     className="
-//                       pointer-events-none
-//                       absolute
-//                       left-[15px]
-//                       top-1/2
-//                       -translate-y-1/2
-//                       text-[#64748b]
-//                     "
-//                   />
-
-//                   <input
-//                     id="Password"
-//                     name="Password"
-//                     type="Password"
-//                     autoComplete="current-Password"
-//                     placeholder="Enter your Password"
-//                     value={formik.values.Password}
-//                     onChange={formik.handleChange}
-//                     onBlur={formik.handleBlur}
-//                     className="
-//                       h-12
-//                       w-full
-//                       rounded-[10px]
-//                       border
-//                       border-[#334155]
-//                       bg-[#0b1220]
-//                       pl-[46px]
-//                       pr-[14px]
-//                       text-[14px]
-//                       text-[#f8fafc]
-//                       outline-none
-//                       transition
-//                       placeholder:text-[#64748b]
-//                       hover:border-[#475569]
-//                       focus:border-[#3b82f6]
-//                       focus:bg-[#0d1628]
-//                       focus:ring-[3px]
-//                       focus:ring-blue-500/10
-//                     "
-//                   />
-//                 </div>
-
-//                 {formik.errors.Password &&
-//                   formik.touched.Password && (
-//                     <div className="mt-2 text-[12px] text-red-400">
-//                       {formik.errors.Password}
-//                     </div>
-//                   )}
-//               </div>
-
-//               {/* Forgot Password */}
-
-//               <div className="flex justify-end">
-//                 <Link
-//                   href="/forget-password"
-//                   className="
-//                     text-[12px]
-//                     text-[#60a5fa]
-//                     transition
-//                     hover:text-[#93c5fd]
-//                     hover:underline
-//                   "
-//                 >
-//                   Forgot Password?
-//                 </Link>
-//               </div>
-
-//               {/* Login Button */}
-
-//               <button
-//                 type="submit"
-//                 disabled={isLoading}
-//                 className="
-//                   flex
-//                   h-12
-//                   w-full
-//                   items-center
-//                   justify-center
-//                   gap-[9px]
-//                   rounded-[10px]
-//                   border-0
-//                   bg-gradient-to-br
-//                   from-[#3b82f6]
-//                   to-[#6366f1]
-//                   text-[14px]
-//                   font-bold
-//                   text-white
-//                   shadow-[0_10px_25px_rgba(59,130,246,0.2)]
-//                   transition
-//                   hover:-translate-y-[1px]
-//                   hover:shadow-[0_14px_30px_rgba(59,130,246,0.3)]
-//                   active:translate-y-0
-//                   disabled:cursor-not-allowed
-//                   disabled:opacity-60
-//                 "
-//               >
-//                 <LogIn
-//                   size={18}
-//                   strokeWidth={2}
-//                 />
-
-//                 <span>
-//                   {isLoading
-//                     ? "Signing In..."
-//                     : "Sign In"}
-//                 </span>
-//               </button>
-//             </form>
 //           </div>
 
-//           {/* ================================================= */}
-//           {/* Footer */}
-//           {/* ================================================= */}
+//           <div className="mb-4">
+//             <label
+//               htmlFor="Password"
+//               className={`mb-2 block text-xs font-semibold ${
+//                 darkMode ? "text-[#F5F5F5]" : "text-[#4A5968]"
+//               }`}
+//             >
+//               كلمة المرور
+//             </label>
 
-//           <div
-//             className="
-//               mt-[22px]
-//               text-center
-//               text-[12px]
-//               text-[#475569]
-//             "
+//             <div
+//               className={`flex h-12 w-full items-center rounded-[10px] border pe-1.5 transition focus-within:border-[#f94c03] focus-within:ring-2 focus-within:ring-[#f94c03]/20 ${
+//                 darkMode
+//                   ? "border-[#303030] bg-[#111111]"
+//                   : "border-[#DCE4EB] bg-white"
+//               }`}
+//             >
+//               <Lock
+//                 size={18}
+//                 strokeWidth={1.8}
+//                 className={`mr-3.5 shrink-0 ${mutedText}`}
+//               />
+//               <input
+//                 id="Password"
+//                 name="Password"
+//                 type={showPassword ? "text" : "password"}
+//                 autoComplete="current-password"
+//                 placeholder="أدخل كلمة المرور"
+//                 value={formik.values.Password}
+//                 onChange={formik.handleChange}
+//                 onBlur={formik.handleBlur}
+//                 aria-invalid={Boolean(
+//                   formik.errors.Password && formik.touched.Password
+//                 )}
+//                 className={`h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-[#9AA7B4] ${
+//                   darkMode ? "text-[#F5F5F5]" : "text-[#253746]"
+//                 }`}
+//               />
+//               <button
+//                 type="button"
+//                 onClick={() => setShowPassword((current) => !current)}
+//                 aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+//                 className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg transition ${
+//                   darkMode
+//                     ? "text-[#A3A3A3] hover:bg-[#202020]"
+//                     : "text-[#718096] hover:bg-[#EDF2F6]"
+//                 }`}
+//               >
+//                 {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+//               </button>
+//             </div>
+
+//             {formik.errors.Password && formik.touched.Password && (
+//               <p className="mt-2 text-xs text-red-500">
+//                 {formik.errors.Password}
+//               </p>
+//             )}
+//           </div>
+
+//           <div className="mb-6 mt-1 flex justify-start">
+//             <Link
+//               href="/forget-password"
+//               className={`text-[11px] font-semibold transition hover:underline ${darkMode ? "text-[#fbbd02] hover:text-[#f94c03]" : "text-[#1A1A1A] hover:text-[#f94c03]"}`}
+//             >
+//               نسيت كلمة المرور؟
+//             </Link>
+//           </div>
+
+//           <button
+//             type="submit"
+//             disabled={isLoading}
+//             className={`flex h-12 w-full items-center justify-center gap-2.5 rounded-[10px] border-0 text-[13px] font-bold transition hover:-translate-y-px active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 ${
+//               darkMode
+//                 ? "bg-linear-to-l from-[#f94c03] to-[#fbbd02] text-[#241608] shadow-[0_8px_18px_#f94c0338] hover:from-[#ff5a12] hover:to-[#ffd044] hover:shadow-[0_11px_22px_#fbbd0245]"
+//                 : "bg-[#111111] text-white shadow-[0_8px_18px_#11111125] hover:bg-[#292929] hover:shadow-[0_11px_22px_#11111135]"
+//             }` }
 //           >
-//             © 2026 Archive Management System
+//             <span>{isLoading ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}</span>
+//             <ArrowLeft size={16} />
+//           </button>
+//         </form>
+
+//         <p className={`m-0 text-center text-[9px] ${mutedText}`}>
+//           © 2026 أرشيف شمس البر. جميع الحقوق محفوظة.
+//         </p>
+//       </section>
+
+//       {/* Archive hero panel */}
+//       <section className={`relative flex min-h-screen flex-col justify-center overflow-hidden p-[clamp(36px,5vw,76px)] max-[980px]:px-7 max-[980px]:py-11 max-[760px]:hidden ${darkMode ? "bg-[linear-gradient(145deg,#f94c03_0%,#fbbd02_100%)] text-white" : "bg-[linear-gradient(145deg,#f94c03_0%,#fbbd02_100%)] text-[#33220F]"}`}>
+//         <div className="pointer-events-none absolute -right-24 -top-44 h-102.5 w-102.5 rounded-full border border-white/25 shadow-[inset_0_0_90px_#fbbd0238] blur-[5px]" />
+//         <div className="pointer-events-none absolute -left-40 bottom-10 h-80 w-80 rounded-full bg-[#f94c0330] blur-3xl" />
+
+//         <div className="relative z-10 max-w-137.5">
+//           <span className={`mb-5 inline-flex items-center gap-2 rounded-[20px] border px-3 py-2 text-[10px] font-semibold ${darkMode ? "border-[#fbbd02]/30 bg-[#151515] text-[#fbbd02]" : "border-[#33220F]/15 bg-white/25 text-[#33220F]"}`}>
+//             <Archive size={14} />
+//             أرشيف شمس البر
+//           </span>
+//           <h2 className="text-4xl font-bold leading-tight text-black">
+//             ذاكرة المعرفة...
+//             <br />
+//             في مكان واحد
+//           </h2>
+//           <p className={`mt-4 max-w-md text-sm leading-7 ${darkMode ? "text-[#33220F]/80" : "text-[#33220F]/80"}`}>
+//             وصول أسهل إلى المواد الأرشيفية، وتنظيم أفضل للمحتوى، وتجربة موحدة
+//             لإدارة واستكشاف الأرشيف.
+//           </p>
+//         </div>
+
+//         {/* Decorative archive dashboard preview */}
+//         <div
+//           className={`relative z-10 mt-9 h-71.25 w-[min(570px,100%)] overflow-hidden rounded-2xl border shadow-[0_35px_60px_#00000040] ${darkMode ? "border-[#303030] bg-[#080808] text-[#F5F5F5]" : "border-white/20 bg-[#F5F7FA] text-[#253746]"}`}
+//         >
+//           <div className={`flex h-8 items-center gap-1.5 border-b px-3 ${darkMode ? "border-[#303030] bg-[#111111]" : "border-[#DCE4EB] bg-white"}`}>
+//             <span className="h-2 w-2 rounded-full bg-[#D98C83]" />
+//             <span className="h-2 w-2 rounded-full bg-[#E5BC69]" />
+//             <span className="h-2 w-2 rounded-full bg-[#6EAA91]" />
+//             <span className={`mr-3 text-[9px] font-semibold ${darkMode ? "text-[#A3A3A3]" : "text-[#718096]"}`}>
+//               لوحة تحكم الأرشيف
+//             </span>
+//           </div>
+
+//           <div className="grid h-[calc(100%-32px)] grid-cols-[58px_1fr]">
+//             <div className={`flex flex-col items-center gap-4 border-l pt-4 ${darkMode ? "border-[#303030] bg-[#111111]" : "border-[#DCE4EB] bg-white"}`}>
+//               <span className="mb-1 grid h-7 w-7 place-items-center rounded-lg bg-[#f94c03] text-white">
+//                 <Archive size={14} />
+//               </span>
+//               <FileText size={15} className={darkMode ? "text-[#fbbd02]" : "text-[#f94c03]"} />
+//               <Video size={15} className={darkMode ? "text-[#737373]" : "text-[#9AA7B4]"} />
+//               <Headphones size={15} className={darkMode ? "text-[#737373]" : "text-[#9AA7B4]"} />
+//               <ImageIcon size={15} className={darkMode ? "text-[#737373]" : "text-[#9AA7B4]"} />
+//             </div>
+
+//             <div className="p-5">
+//               <div className={`h-2.5 w-28 rounded ${darkMode ? "bg-[#303030]" : "bg-[#DCE4EB]"}`} />
+//               <div className={`mt-2 h-1.5 w-40 rounded ${darkMode ? "bg-[#222222]" : "bg-[#EDF2F6]"}`} />
+
+//               <div className="mt-4 grid grid-cols-3 gap-2">
+//                 {[FileText, Video, Headphones].map((Icon, index) => (
+//                   <div
+//                     key={index}
+//                     className={`h-15.5 rounded-lg border p-2.5 ${darkMode ? "border-[#303030] bg-[#111111]" : "border-[#DCE4EB] bg-white"}`}
+//                   >
+//                     <Icon size={14} className={darkMode ? "text-[#fbbd02]" : "text-[#f94c03]"} />
+//                     <i className={`mt-3 block h-1.5 w-12 rounded ${darkMode ? "bg-[#303030]" : "bg-[#DCE4EB]"}`} />
+//                   </div>
+//                 ))}
+//               </div>
+
+//               <div className={`mt-3 h-7 rounded-md border ${darkMode ? "border-[#303030] bg-[#111111]" : "border-[#DCE4EB] bg-white"}`} />
+//               <div className={`mt-2 h-7 rounded-md border ${darkMode ? "border-[#303030] bg-[#111111]" : "border-[#DCE4EB] bg-white"}`} />
+//             </div>
 //           </div>
 //         </div>
-//       </main>
-//     </div>
+//       </section>
+//     </main>
 //   );
 // }
 
+
+
+// // "use client";
+
+// // import axios from "axios";
+// // import { useFormik } from "formik";
+// // import Image from "next/image";
+// // import Link from "next/link";
+// // import { useRouter } from "next/navigation";
+// // import { useState } from "react";
+// // import * as Yup from "yup";
+// // import { jwtDecode } from "jwt-decode";
+// // import type { User as IUser } from "../../interface/auth-interface";
+// // import {
+// //   User,
+// //   Lock,
+// //   CircleAlert,
+// //   Eye,
+// //   EyeOff,
+// //   Sun,
+// //   Moon,
+// //   Archive,
+// //   FileText,
+// //   Video,
+// //   Headphones,
+// //   Image as ImageIcon,
+// //   ArrowLeft,
+// // } from "lucide-react";
+
+// // import { useAuth } from "@/app/context/AuthContext";
+
+// // export default function SignInPage() {
+// //   const auth = useAuth();
+// //   const router = useRouter();
+
+// //   const [errors, setErrors] = useState<string | null>(null);
+// //   const [isLoading, setIsLoading] = useState(false);
+// //   const [showPassword, setShowPassword] = useState(false);
+// //   const [darkMode, setDarkMode] = useState(false);
+
+// //   const validationSchema = Yup.object({
+// //     UserName: Yup.string().required("من فضلك أدخل اسم المستخدم"),
+// //     Password: Yup.string().required("من فضلك أدخل كلمة المرور"),
+// //   });
+
+// //   async function handleLogin(values: {
+// //     UserName: string;
+// //     Password: string;
+// //   }) {
+// //     try {
+// //       setErrors(null);
+// //       setIsLoading(true);
+
+// //       const response = await axios.post(
+// //         `${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`,
+// //         values
+// //       );
+
+// //       const token = response.data.token;
+
+// //       if (!token) {
+// //         throw new Error("لم يتم استلام رمز الدخول من الخادم");
+// //       }
+
+// //       localStorage.setItem("userToken", token);
+
+// //       const decoded = jwtDecode<IUser>(token);
+// //       auth?.login(decoded);
+
+// //       if (response.status === 200) {
+// //         router.push("/");
+// //       }
+// //     } catch (err: unknown) {
+// //       if (axios.isAxiosError(err)) {
+// //         const message = err.response?.data?.message;
+
+// //         setErrors(
+// //           typeof message === "string"
+// //             ? message
+// //             : typeof err.response?.data === "string"
+// //               ? err.response.data
+// //               : "اسم المستخدم أو كلمة المرور غير صحيحة"
+// //         );
+// //       } else {
+// //         setErrors(
+// //           err instanceof Error
+// //             ? err.message
+// //             : "حدث خطأ غير متوقع. حاول مرة أخرى."
+// //         );
+// //       }
+// //     } finally {
+// //       setIsLoading(false);
+// //     }
+// //   }
+
+// //   const formik = useFormik({
+// //     initialValues: {
+// //       UserName: "",
+// //       Password: "",
+// //     },
+// //     validationSchema,
+// //     onSubmit: handleLogin,
+// //   });
+
+// //   const pageBackground = darkMode
+// //     ? "bg-[#111C27] text-[#E8EFF5]"
+// //     : "bg-[#F5F7FA] text-[#253746]";
+
+// //   const formPanel = darkMode
+// //     ? "bg-[#1B2936] text-[#E8EFF5]"
+// //     : "bg-white text-[#253746]";
+
+// //   const mutedText = darkMode ? "text-[#A8BAC9]" : "text-[#718096]";
+// //   const inputShell = darkMode
+// //     ? "border-[#334554] bg-[#111C27] text-[#E8EFF5] placeholder:text-[#718096]"
+// //     : "border-[#DCE4EB] bg-white text-[#253746] placeholder:text-[#9AA7B4]";
+
+// //   return (
+// //     <main
+// //       dir="rtl"
+// //       lang="ar"
+// //       className={`grid min-h-screen grid-cols-[minmax(430px,44%)_1fr] font-[Tajawal,sans-serif] transition-colors duration-300 max-[980px]:grid-cols-[minmax(400px,52%)_1fr] max-[760px]:block ${pageBackground}`}
+// //     >
+// //       {/* Login panel */}
+// //       <section className={`relative flex min-h-screen flex-col px-[clamp(28px,5vw,76px)] pb-5 pt-7 max-[760px]:min-h-screen max-[760px]:px-6 ${formPanel}`}>
+// //         {/* Theme control */}
+// //         <div className="absolute left-5 right-5 top-5 z-10 flex items-center justify-start">
+// //           <button
+// //             type="button"
+// //             aria-label={darkMode ? "تفعيل الوضع الفاتح" : "تفعيل الوضع الداكن"}
+// //             onClick={() => setDarkMode((current) => !current)}
+// //             className={`grid h-10 w-10 place-items-center rounded-xl border transition ${
+// //               darkMode
+// //                 ? "border-[#334554] bg-[#263746] text-amber-300 hover:bg-[#334554]"
+// //                 : "border-[#DCE4EB] bg-white text-[#193B50] hover:bg-[#EDF2F6]"
+// //             }`}
+// //           >
+// //             {darkMode ? <Sun size={17} /> : <Moon size={17} />}
+// //           </button>
+// //         </div>
+
+// //         {/* Brand */}
+// //         <div className="mt-12 flex items-center justify-center">
+// //           <Link
+// //             href="/"
+// //             aria-label="الصفحة الرئيسية لأرشيف شمس البر"
+// //             className="flex items-center justify-center transition hover:opacity-80"
+// //           >
+// //             <Image
+// //               src={darkMode ? "/white-text-logo.png" : "/black-text-logo.png"}
+// //               alt="شعار أرشيف شمس البر"
+// //               width={808}
+// //               height={332}
+// //               priority
+// //               className="h-auto w-full max-w-55 object-contain"
+// //             />
+// //           </Link>
+// //         </div>
+
+// //         <form
+// //           onSubmit={formik.handleSubmit}
+// //           noValidate
+// //           className="my-auto w-full max-w-97.5 self-center py-9 max-[760px]:py-11"
+// //         >
+// //           <div className="mb-7">
+// //             <span className={`mb-2 inline-flex items-center gap-2 text-[20px] font-bold ${darkMode ? "text-white" : "text-black"}`}>
+// //               أهلاً بعودتك، أيها المبدع!
+// //             </span>
+// //             {/* <h1 className="text-2xl font-bold leading-snug sm:text-3xl">
+// //               سجّل الدخول إلى حسابك
+// //             </h1> */}
+// //             <p className={`mt-2 text-sm leading-6 ${mutedText}`}>
+// //              سجّل الدخول للمتابعة إلى حسابك
+// //             </p>
+// //           </div>
+
+// //           {errors && (
+// //             <div
+// //               role="alert"
+// //               className={`mb-5 flex items-center gap-2.5 rounded-xl border px-3.5 py-3 text-sm ${
+// //                 darkMode
+// //                   ? "border-red-400/20 bg-red-400/10 text-red-300"
+// //                   : "border-red-200 bg-red-50 text-red-700"
+// //               }`}
+// //             >
+// //               <CircleAlert size={17} className="shrink-0" />
+// //               <span>{errors}</span>
+// //             </div>
+// //           )}
+
+// //           <div className="mb-5">
+// //             <label
+// //               htmlFor="UserName"
+// //               className={`mb-2 block text-xs font-semibold ${
+// //                 darkMode ? "text-[#E8EFF5]" : "text-[#4A5968]"
+// //               }`}
+// //             >
+// //               اسم المستخدم
+// //             </label>
+
+// //             <div className="relative">
+// //               <User
+// //                 size={18}
+// //                 strokeWidth={1.8}
+// //                 className={`pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 ${mutedText}`}
+// //               />
+// //               <input
+// //                 id="UserName"
+// //                 name="UserName"
+// //                 type="text"
+// //                 autoComplete="username"
+// //                 placeholder="أدخل اسم المستخدم"
+// //                 value={formik.values.UserName}
+// //                 onChange={formik.handleChange}
+// //                 onBlur={formik.handleBlur}
+// //                 aria-invalid={Boolean(
+// //                   formik.errors.UserName && formik.touched.UserName
+// //                 )}
+// //                 className={`h-12 w-full rounded-[10px] border pr-11.5 pl-3.5 text-sm outline-none transition hover:border-[#A8BAC9] focus:border-[#3D8190] focus:ring-2 focus:ring-[#3D8190]/20 ${
+// //                   inputShell
+// //                 }`}
+// //               />
+// //             </div>
+
+// //             {formik.errors.UserName && formik.touched.UserName && (
+// //               <p className="mt-2 text-xs text-red-500">
+// //                 {formik.errors.UserName}
+// //               </p>
+// //             )}
+// //           </div>
+
+// //           <div className="mb-4">
+// //             <label
+// //               htmlFor="Password"
+// //               className={`mb-2 block text-xs font-semibold ${
+// //                 darkMode ? "text-[#E8EFF5]" : "text-[#4A5968]"
+// //               }`}
+// //             >
+// //               كلمة المرور
+// //             </label>
+
+// //             <div
+// //               className={`flex h-12 w-full items-center rounded-[10px] border pe-1.5 transition focus-within:border-[#3D8190] focus-within:ring-2 focus-within:ring-[#3D8190]/20 ${
+// //                 darkMode
+// //                   ? "border-[#334554] bg-[#111C27]"
+// //                   : "border-[#DCE4EB] bg-white"
+// //               }`}
+// //             >
+// //               <Lock
+// //                 size={18}
+// //                 strokeWidth={1.8}
+// //                 className={`mr-3.5 shrink-0 ${mutedText}`}
+// //               />
+// //               <input
+// //                 id="Password"
+// //                 name="Password"
+// //                 type={showPassword ? "text" : "password"}
+// //                 autoComplete="current-password"
+// //                 placeholder="أدخل كلمة المرور"
+// //                 value={formik.values.Password}
+// //                 onChange={formik.handleChange}
+// //                 onBlur={formik.handleBlur}
+// //                 aria-invalid={Boolean(
+// //                   formik.errors.Password && formik.touched.Password
+// //                 )}
+// //                 className={`h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-[#9AA7B4] ${
+// //                   darkMode ? "text-[#E8EFF5]" : "text-[#253746]"
+// //                 }`}
+// //               />
+// //               <button
+// //                 type="button"
+// //                 onClick={() => setShowPassword((current) => !current)}
+// //                 aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+// //                 className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg transition ${
+// //                   darkMode
+// //                     ? "text-[#A8BAC9] hover:bg-[#263746]"
+// //                     : "text-[#718096] hover:bg-[#EDF2F6]"
+// //                 }`}
+// //               >
+// //                 {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+// //               </button>
+// //             </div>
+
+// //             {formik.errors.Password && formik.touched.Password && (
+// //               <p className="mt-2 text-xs text-red-500">
+// //                 {formik.errors.Password}
+// //               </p>
+// //             )}
+// //           </div>
+
+// //           <div className="mb-6 mt-1 flex justify-start">
+// //             <Link
+// //               href="/forget-password"
+// //               className={`text-[11px] font-semibold transition hover:underline ${darkMode ? "text-[#fbbd02] hover:text-[#f94c03]" : "text-[#1A1A1A] hover:text-[#f94c03]"}`}
+// //             >
+// //               نسيت كلمة المرور؟
+// //             </Link>
+// //           </div>
+
+// //           <button
+// //             type="submit"
+// //             disabled={isLoading}
+// //             className={`flex h-12 w-full items-center justify-center gap-2.5 rounded-[10px] border-0 text-[13px] font-bold transition hover:-translate-y-px active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 ${
+// //               darkMode
+// //                 ? "bg-linear-to-l from-[#f94c03] to-[#fbbd02] text-[#241608] shadow-[0_8px_18px_#f94c0338] hover:from-[#ff5a12] hover:to-[#ffd044] hover:shadow-[0_11px_22px_#fbbd0245]"
+// //                 : "bg-[#111111] text-white shadow-[0_8px_18px_#11111125] hover:bg-[#292929] hover:shadow-[0_11px_22px_#11111135]"
+// //             }` }
+// //           >
+// //             <span>{isLoading ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}</span>
+// //             <ArrowLeft size={16} />
+// //           </button>
+// //         </form>
+
+// //         <p className={`m-0 text-center text-[9px] ${mutedText}`}>
+// //           © 2026 أرشيف شمس البر. جميع الحقوق محفوظة.
+// //         </p>
+// //       </section>
+
+// //       {/* Archive hero panel */}
+// //       <section className="relative flex min-h-screen flex-col justify-center overflow-hidden bg-[linear-gradient(145deg,#f94c03_0%,#fbbd02_100%)] p-[clamp(36px,5vw,76px)] text-[#33220F] max-[980px]:px-7 max-[980px]:py-11 max-[760px]:hidden">
+// //         <div className="pointer-events-none absolute -right-24 -top-44 h-102.5 w-102.5 rounded-full border border-white/25 shadow-[inset_0_0_90px_#fbbd0238] blur-[5px]" />
+// //         <div className="pointer-events-none absolute -left-40 bottom-10 h-80 w-80 rounded-full bg-[#f94c0330] blur-3xl" />
+
+// //         <div className="relative z-10 max-w-137.5">
+// //           <span className="mb-5 inline-flex items-center gap-2 rounded-[20px] border border-[#33220F]/15 bg-white/25 px-3 py-2 text-[10px] font-semibold text-[#33220F]">
+// //             <Archive size={14} />
+// //             أرشيف شمس البر
+// //           </span>
+// //           <h2 className="text-4xl font-bold leading-tight">
+// //             ذاكرة المعرفة...
+// //             <br />
+// //             في مكان واحد
+// //           </h2>
+// //           <p className="mt-4 max-w-md text-sm leading-7 text-[#33220F]/80">
+// //             وصول أسهل إلى المواد الأرشيفية، وتنظيم أفضل للمحتوى، وتجربة موحدة
+// //             لإدارة واستكشاف الأرشيف.
+// //           </p>
+// //         </div>
+
+// //         {/* Decorative archive dashboard preview */}
+// //         <div
+// //           className={`relative z-10 mt-9 h-71.25 w-[min(570px,100%)] overflow-hidden rounded-2xl border border-white/20 bg-[#F5F7FA] text-[#253746] shadow-[0_35px_60px_#8B390F40]`}
+// //         >
+// //           <div className="flex h-8 items-center gap-1.5 border-b border-[#DCE4EB] bg-white px-3">
+// //             <span className="h-2 w-2 rounded-full bg-[#D98C83]" />
+// //             <span className="h-2 w-2 rounded-full bg-[#E5BC69]" />
+// //             <span className="h-2 w-2 rounded-full bg-[#6EAA91]" />
+// //             <span className="mr-3 text-[9px] font-semibold text-[#718096]">
+// //               لوحة تحكم الأرشيف
+// //             </span>
+// //           </div>
+
+// //           <div className="grid h-[calc(100%-32px)] grid-cols-[58px_1fr]">
+// //             <div className="flex flex-col items-center gap-4 border-l border-[#DCE4EB] bg-white pt-4">
+// //               <span className="mb-1 grid h-7 w-7 place-items-center rounded-lg bg-[#193B50] text-white">
+// //                 <Archive size={14} />
+// //               </span>
+// //               <FileText size={15} className="text-[#3D8190]" />
+// //               <Video size={15} className="text-[#9AA7B4]" />
+// //               <Headphones size={15} className="text-[#9AA7B4]" />
+// //               <ImageIcon size={15} className="text-[#9AA7B4]" />
+// //             </div>
+
+// //             <div className="p-5">
+// //               <div className="h-2.5 w-28 rounded bg-[#DCE4EB]" />
+// //               <div className="mt-2 h-1.5 w-40 rounded bg-[#EDF2F6]" />
+
+// //               <div className="mt-4 grid grid-cols-3 gap-2">
+// //                 {[FileText, Video, Headphones].map((Icon, index) => (
+// //                   <div
+// //                     key={index}
+// //                     className="h-15.5 rounded-lg border border-[#DCE4EB] bg-white p-2.5"
+// //                   >
+// //                     <Icon size={14} className="text-[#3D8190]" />
+// //                     <i className="mt-3 block h-1.5 w-12 rounded bg-[#DCE4EB]" />
+// //                   </div>
+// //                 ))}
+// //               </div>
+
+// //               <div className="mt-3 h-7 rounded-md border border-[#DCE4EB] bg-white" />
+// //               <div className="mt-2 h-7 rounded-md border border-[#DCE4EB] bg-white" />
+// //             </div>
+// //           </div>
+// //         </div>
+// //       </section>
+// //     </main>
+// //   );
+// // }
 
 
 
@@ -693,17 +798,25 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import * as Yup from "yup";
 import { jwtDecode } from "jwt-decode";
-
 import type { User as IUser } from "../../interface/auth-interface";
-
 import {
   User,
   Lock,
-  LogIn,
   CircleAlert,
+  Eye,
+  EyeOff,
+  Sun,
+  Moon,
+  Archive,
+  FileText,
+  Video,
+  Headphones,
+  Image as ImageIcon,
+  ArrowLeft,
 } from "lucide-react";
 
 import { useAuth } from "@/app/context/AuthContext";
+import { useSavedTheme } from "@/app/components/Layout/navbar";
 
 export default function SignInPage() {
   const auth = useAuth();
@@ -711,14 +824,23 @@ export default function SignInPage() {
 
   const [errors, setErrors] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const darkMode = useSavedTheme();
 
-  // التحقق من البيانات
+  const handleThemeToggle = () => {
+    const nextTheme = !darkMode;
+    const themeValue = nextTheme ? "dark" : "light";
+
+    localStorage.setItem("shamssElber-theme", themeValue);
+    document.documentElement.classList.toggle("dark", nextTheme);
+    window.dispatchEvent(new Event("shamssElber-theme-change"));
+  };
+
   const validationSchema = Yup.object({
     UserName: Yup.string().required("من فضلك أدخل اسم المستخدم"),
     Password: Yup.string().required("من فضلك أدخل كلمة المرور"),
   });
 
-  // تسجيل الدخول
   async function handleLogin(values: {
     UserName: string;
     Password: string;
@@ -734,16 +856,15 @@ export default function SignInPage() {
 
       const token = response.data.token;
 
-      // حفظ التوكن
+      if (!token) {
+        throw new Error("لم يتم استلام رمز الدخول من الخادم");
+      }
+
       localStorage.setItem("userToken", token);
 
-      // قراءة بيانات المستخدم
       const decoded = jwtDecode<IUser>(token);
-
-      // حفظ بيانات المستخدم في AuthContext
       auth?.login(decoded);
 
-      // الانتقال للصفحة الرئيسية
       if (response.status === 200) {
         router.push("/");
       }
@@ -759,14 +880,17 @@ export default function SignInPage() {
               : "اسم المستخدم أو كلمة المرور غير صحيحة"
         );
       } else {
-        setErrors("حدث خطأ غير متوقع. حاول مرة أخرى.");
+        setErrors(
+          err instanceof Error
+            ? err.message
+            : "حدث خطأ غير متوقع. حاول مرة أخرى."
+        );
       }
     } finally {
       setIsLoading(false);
     }
   }
 
-  // Formik
   const formik = useFormik({
     initialValues: {
       UserName: "",
@@ -776,219 +900,290 @@ export default function SignInPage() {
     onSubmit: handleLogin,
   });
 
+  const pageBackground = darkMode
+    ? "bg-[#1F1D1A] text-[#E6E0D3]"
+    : "bg-[#FFFDF8] text-[#363636]";
+
+  const formPanel = darkMode
+    ? "bg-[#2E2A25] text-[#FAF6EC]"
+    : "bg-white text-[#363636]";
+
+  const mutedText = darkMode ? "text-[#8F887A]" : "text-[#766F63]";
+  const inputShell = darkMode
+    ? "border-[#4A443B] bg-[#26231F] text-[#E6E0D3] placeholder:text-[#8F887A]"
+    : "border-[#E6DCC6] bg-white text-[#363636] placeholder:text-[#766F63]";
+
   return (
-    <div
+    <main
       dir="rtl"
       lang="ar"
-      className="relative min-h-screen overflow-hidden bg-[#f5f7fb] text-slate-900"
+      className={`grid min-h-screen grid-cols-[minmax(430px,44%)_1fr] font-[Tajawal,sans-serif] transition-colors duration-300 max-[980px]:grid-cols-[minmax(400px,52%)_1fr] max-[760px]:block ${pageBackground}`}
     >
-      {/* خلفية الصفحة */}
-      <div className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-indigo-200/40 blur-3xl" />
+      {/* Login panel */}
+      <section className={`relative flex min-h-screen flex-col px-[clamp(28px,5vw,76px)] pb-5 pt-7 max-[760px]:min-h-screen max-[760px]:px-6 ${formPanel}`}>
+        {/* Theme control */}
+        <div className="absolute left-5 right-5 top-5 z-10 flex items-center justify-start">
+          <button
+            type="button"
+            aria-label={darkMode ? "تفعيل الوضع الفاتح" : "تفعيل الوضع الداكن"}
+            aria-pressed={darkMode}
+            onClick={handleThemeToggle}
+            className={`grid h-10 w-10 place-items-center rounded-xl border transition ${
+              darkMode
+                ? "border-[#4A443B] bg-[#38332D] text-[#F7D75A] hover:bg-[#48423A]"
+                : "border-[#E6DCC6] bg-white text-[#9A5B00] hover:bg-[#FFF6E0]"
+            }`}
+          >
+            {darkMode ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
+        </div>
 
-      <div className="pointer-events-none absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-amber-100/60 blur-3xl" />
+        {/* Brand */}
+        <div className="mt-12 flex flex-col items-center justify-center">
+          <Link
+            href="/"
+            aria-label="الصفحة الرئيسية لأرشيف شمس البر"
+            className="flex items-center justify-center transition hover:opacity-80"
+          >
+            <Image
+              src={darkMode ? "/white-text-logo.png" : "/black-text-logo.png"}
+              alt="شعار أرشيف شمس البر"
+              width={808}
+              height={332}
+              priority
+              className="h-auto w-full max-w-55 object-contain"
+            />
+          </Link>
 
-      {/* الشريط العلوي */}
-      <nav className="fixed left-1/2 top-5 z-50 flex h-17 w-[calc(100%-32px)] max-w-295 -translate-x-1/2 items-center justify-between rounded-2xl border border-slate-200/80 bg-white/90 px-4 shadow-sm backdrop-blur-xl sm:w-[calc(100%-48px)] sm:px-5">
-        {/* اللوجو واسم الموقع */}
-        <Link
-          href="/sign-in"
-          className="flex items-center gap-3 text-slate-900 no-underline transition hover:opacity-80"
+          <p dir="rtl" className={`mt-1 max-w-100 text-center text-xl font-bold leading-10  ${ darkMode ? "text-white" : "text-black" }`}>
+            وَلَكُمْ أَيُّهَا الْمُتَّقُونَ اسْمِي تُشْرِقُ شَمْسُ الْبِرِّ وَالشِّفَاءُ فِي أَجْنِحَتِهَا (ملاخي ٤: ٢)
+          </p>
+
+        </div>
+
+        <form
+          onSubmit={formik.handleSubmit}
+          noValidate
+          className="my-auto w-full max-w-97.5 self-center py-9 max-[760px]:py-11"
         >
-          <Image
-            src="/trans-logo.png"
-            alt="شمس الخبر للأرشيف"
-            width={100}
-            height={75}
-            priority
-            className="h-auto w-11 object-contain"
-          />
-
-          <div className="flex flex-col gap-1">
-            <strong className="text-sm font-bold">
-             أرشيف شمس البر 
-            </strong>
-
-            <span className="hidden text-[10px] tracking-wide text-slate-500 sm:block">
-              نظام إدارة الأرشيف
+          <div className="mb-7">
+            <span className={`mb-2 inline-flex items-center gap-2 text-[20px] font-bold ${darkMode ? "text-[#F7D75A]" : "text-[#363636]"}`}>
+              أهلاً بعودتك، أيها المبدع!
             </span>
+            <p className={`mt-2 text-sm leading-6 ${mutedText}`}>
+             سجّل الدخول للمتابعة إلى حسابك
+            </p>
           </div>
-        </Link>
 
-        
-      </nav>
+          {errors && (
+            <div
+              role="alert"
+              className={`mb-5 flex items-center gap-2.5 rounded-xl border px-3.5 py-3 text-sm ${
+                darkMode
+                  ? "border-[#FF7A7A]/20 bg-[#FF7A7A]/10 text-[#FF7A7A]"
+                  : "border-[#C62F2F]/20 bg-[#C62F2F]/5 text-[#C62F2F]"
+              }`}
+            >
+              <CircleAlert size={17} className="shrink-0" />
+              <span>{errors}</span>
+            </div>
+          )}
 
-      {/* المحتوى الرئيسي */}
-      <main className="relative flex min-h-screen items-center justify-center px-4 pb-8 pt-28.75 sm:px-6">
-        <div className="w-full max-w-107.5">
-          {/* عنوان الصفحة */}
-          <div className="mb-7 text-center">
-            <div className="mx-auto mb-4 flex h-24 w-48 items-center justify-center    ">
-              <Image
-                src="/trans-logo.png"
-                alt="شعار شمس البر للأرشيف"
-                width={200}
-                height={150}
-                priority
-                className="h-auto w-full object-contain"
+          <div className="mb-5">
+            <label
+              htmlFor="UserName"
+              className={`mb-2 block text-xs font-semibold ${
+                darkMode ? "text-[#FAF6EC]" : "text-[#4A4A4A]"
+              }`}
+            >
+              اسم المستخدم
+            </label>
+
+            <div className="relative">
+              <User
+                size={18}
+                strokeWidth={1.8}
+                className={`pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 ${mutedText}`}
+              />
+              <input
+                id="UserName"
+                name="UserName"
+                type="text"
+                autoComplete="username"
+                placeholder="أدخل اسم المستخدم"
+                value={formik.values.UserName}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                aria-invalid={Boolean(
+                  formik.errors.UserName && formik.touched.UserName
+                )}
+                className={`h-12 w-full rounded-[10px] border pr-11.5 pl-3.5 text-sm outline-none transition hover:border-[#A8BAC9] focus:border-[#f94c03] focus:ring-2 focus:ring-[#f94c03]/20 ${
+                  inputShell
+                }`}
               />
             </div>
-         
-          </div>
 
-          {/* بطاقة تسجيل الدخول */}
-          <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-9">
-            <h2 className="mb-2 text-[22px] font-bold text-slate-900">
-              مرحبًا بعودتك
-            </h2>
-
-            <p className="mb-7 text-sm text-slate-500">
-              سجّل الدخول للمتابعة إلى حسابك
-            </p>
-
-            
-            {errors && (
-              <div
-                role="alert"
-                className="mb-5 flex items-center gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700"
-              >
-                <CircleAlert size={17} className="shrink-0" />
-
-                <span>
-                  {typeof errors === "string"
-                    ? errors
-                    : "تعذر تسجيل الدخول. حاول مرة أخرى."}
-                </span>
-              </div>
+            {formik.errors.UserName && formik.touched.UserName && (
+              <p className="mt-2 text-xs text-[#C62F2F]">
+                {formik.errors.UserName}
+              </p>
             )}
+          </div>
 
-            
-            <form
-              onSubmit={formik.handleSubmit}
-              className="space-y-5"
-              noValidate
+          <div className="mb-4">
+            <label
+              htmlFor="Password"
+              className={`mb-2 block text-xs font-semibold ${
+                darkMode ? "text-[#FAF6EC]" : "text-[#4A4A4A]"
+              }`}
             >
-              
-              <div>
-                <label
-                  htmlFor="UserName"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
-                >
-                  اسم المستخدم
-                </label>
+              كلمة المرور
+            </label>
 
-                <div className="relative">
-                  <User
-                    size={18}
-                    strokeWidth={1.8}
-                    className="pointer-events-none absolute right-3.75 top-1/2 -translate-y-1/2 text-slate-400"
-                  />
-
-                  <input
-                    id="UserName"
-                    name="UserName"
-                    type="text"
-                    autoComplete="username"
-                    placeholder="أدخل اسم المستخدم"
-                    value={formik.values.UserName}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    aria-invalid={Boolean(
-                      formik.errors.UserName && formik.touched.UserName
-                    )}
-                    className="h-12 w-full rounded-xl border border-slate-200 bg-white pr-11.5 pl-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
-                  />
-                </div>
-
-                {formik.errors.UserName &&
-                  formik.touched.UserName && (
-                    <p className="mt-2 text-xs text-red-600">
-                      {formik.errors.UserName}
-                    </p>
-                  )}
-              </div>
-
-              {/* كلمة المرور */}
-              <div>
-                <label
-                  htmlFor="Password"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
-                >
-                  كلمة المرور
-                </label>
-
-                <div className="relative">
-                  <Lock
-                    size={18}
-                    strokeWidth={1.8}
-                    className="pointer-events-none absolute right-3.75 top-1/2 -translate-y-1/2 text-slate-400"
-                  />
-
-                  <input
-                    id="Password"
-                    name="Password"
-                    type="password"
-                    autoComplete="current-password"
-                    placeholder="أدخل كلمة المرور"
-                    value={formik.values.Password}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    aria-invalid={Boolean(
-                      formik.errors.Password && formik.touched.Password
-                    )}
-                    className="h-12 w-full rounded-xl border border-slate-200 bg-white pr-11.5 pl-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
-                  />
-                </div>
-
-                {formik.errors.Password &&
-                  formik.touched.Password && (
-                    <p className="mt-2 text-xs text-red-600">
-                      {formik.errors.Password}
-                    </p>
-                  )}
-              </div>
-
-              {/* نسيت كلمة المرور */}
-              <div className="flex justify-start">
-                <Link
-                  href="/forget-password"
-                  className="text-xs font-medium text-indigo-600 transition hover:text-indigo-800 hover:underline"
-                >
-                  نسيت كلمة المرور؟
-                </Link>
-              </div>
-
-              {/* زر تسجيل الدخول */}
+            <div
+              className={`flex h-12 w-full items-center rounded-[10px] border pe-1.5 transition focus-within:border-[#f94c03] focus-within:ring-2 focus-within:ring-[#f94c03]/20 ${
+                darkMode
+                  ? "border-[#4A443B] bg-[#26231F]"
+                  : "border-[#E6DCC6] bg-white"
+              }`}
+            >
+              <Lock
+                size={18}
+                strokeWidth={1.8}
+                className={`mr-3.5 shrink-0 ${mutedText}`}
+              />
+              <input
+                id="Password"
+                name="Password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                placeholder="أدخل كلمة المرور"
+                value={formik.values.Password}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                aria-invalid={Boolean(
+                  formik.errors.Password && formik.touched.Password
+                )}
+                className={`h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-[#766F63] ${
+                  darkMode ? "text-[#E6E0D3]" : "text-[#363636]"
+                }`}
+              />
               <button
-                type="submit"
-                disabled={isLoading}
-                className="flex h-12 w-full items-center justify-center gap-2.5 rounded-xl border-0 bg-indigo-600 text-sm font-bold text-white shadow-lg shadow-indigo-600/20 transition hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-indigo-600/30 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
+                type="button"
+                onClick={() => setShowPassword((current) => !current)}
+                aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+                className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg transition ${
+                  darkMode
+                    ? "text-[#A39B8B] hover:bg-[#38332D]"
+                    : "text-[#6B655A] hover:bg-[#FFF6E0]"
+                }`}
               >
-                <LogIn size={18} strokeWidth={2} />
-
-                <span>
-                  {isLoading ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
-                </span>
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
               </button>
-            </form>
+            </div>
+
+            {formik.errors.Password && formik.touched.Password && (
+              <p className="mt-2 text-xs text-[#C62F2F]">
+                {formik.errors.Password}
+              </p>
+            )}
           </div>
 
-          {/* اللوجو فوق التذييل */}
-          <div className="mt-6 flex justify-center">
-            <Image
-              src="/trans-logo.png"
-              alt="شعار شمس الخبر"
-              width={75}
-              height={50}
-              className="h-auto w-auto object-contain"
-            />
+          <div className="mb-6 mt-1 flex justify-start">
+            <Link
+              href="/forget-password"
+              className={`text-[11px] font-semibold transition hover:underline ${darkMode ? "text-[#F7D75A] hover:text-[#FFC95C]" : "text-[#9A5B00] hover:text-[#6F4200]"}`}
+            >
+              نسيت كلمة المرور؟
+            </Link>
           </div>
 
-          {/* التذييل */}
-          <div className="mt-3 text-center text-xs text-slate-400">
-            © 2026 أرشيف شمس البر. جميع الحقوق محفوظة.
+          <button
+            type="submit"
+            disabled={isLoading}
+            className={`flex h-12 w-full items-center justify-center gap-2.5 rounded-[10px] border-0 text-[13px] font-bold transition hover:-translate-y-px active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 ${
+              darkMode
+                ? "bg-[#F7B83E] text-[#2B2B2B] shadow-[0_8px_18px_rgba(247,184,62,0.18)] hover:bg-[#FFC95C] hover:shadow-[0_11px_22px_rgba(247,184,62,0.24)]"
+                : "bg-[#F7B83E] text-[#2B2B2B] shadow-[0_8px_18px_rgba(247,184,62,0.18)] hover:bg-[#F0A81F] hover:shadow-[0_11px_22px_rgba(247,184,62,0.24)]"
+            }` }
+          >
+            <span>{isLoading ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}</span>
+            <ArrowLeft size={16} />
+          </button>
+        </form>
+
+        <p className={`m-0 text-center text-[9px] ${mutedText}`}>
+          © 2026 أرشيف شمس البر. جميع الحقوق محفوظة.
+        </p>
+      </section>
+
+      {/* Archive hero panel */}
+      <section className={`relative flex min-h-screen flex-col justify-center overflow-hidden p-[clamp(36px,5vw,76px)] max-[980px]:px-7 max-[980px]:py-11 max-[760px]:hidden ${darkMode ? "bg-[linear-gradient(145deg,#F7B83E_0%,#F7D75A_100%)] text-[#2B2B2B]" : "bg-[linear-gradient(145deg,#F7B83E_0%,#F7D75A_100%)] text-[#2B2B2B]"}`}>
+        <div className="pointer-events-none absolute -right-24 -top-44 h-102.5 w-102.5 rounded-full border border-white/25 shadow-[inset_0_0_90px_#F7B83E38] blur-[5px]" />
+        <div className="pointer-events-none absolute -left-40 bottom-10 h-80 w-80 rounded-full bg-[#E8890C]/20 blur-3xl" />
+
+        <div className="relative z-10 max-w-137.5">
+          <span className={`mb-5 inline-flex items-center gap-2 rounded-[20px] border px-3 py-2 text-[10px] font-semibold ${darkMode ? "border-[#9A5B00]/20 bg-[#FFFDF8]/35 text-[#2B2B2B]" : "border-[#2B2B2B]/15 bg-white/30 text-[#2B2B2B]"}`}>
+            <Archive size={14} />
+            أرشيف شمس البر
+          </span>
+          <h2 className="text-4xl font-bold leading-tight text-[#2B2B2B]">
+            ذاكرة المعرفة...
+            <br />
+            في مكان واحد
+          </h2>
+          <p className={`mt-4 max-w-md text-sm leading-7 ${darkMode ? "text-[#2B2B2B]/80" : "text-[#2B2B2B]/80"}`}>
+            وصول أسهل إلى المواد الأرشيفية، وتنظيم أفضل للمحتوى، وتجربة موحدة
+            لإدارة واستكشاف الأرشيف.
+          </p>
+        </div>
+
+        {/* Decorative archive dashboard preview */}
+        <div
+          className={`relative z-10 mt-9 h-71.25 w-[min(570px,100%)] overflow-hidden rounded-2xl border shadow-[0_35px_60px_rgba(43,43,43,0.25)] ${darkMode ? "border-[#4A443B] bg-[#2E2A25] text-[#FAF6EC]" : "border-white/30 bg-[#FFFDF8] text-[#363636]"}`}
+        >
+          <div className={`flex h-8 items-center gap-1.5 border-b px-3 ${darkMode ? "border-[#4A443B] bg-[#26231F]" : "border-[#E6DCC6] bg-white"}`}>
+            <span className="h-2 w-2 rounded-full bg-[#D98C83]" />
+            <span className="h-2 w-2 rounded-full bg-[#E5BC69]" />
+            <span className="h-2 w-2 rounded-full bg-[#6EAA91]" />
+            <span className={`mr-3 text-[9px] font-semibold ${darkMode ? "text-[#8F887A]" : "text-[#766F63]"}`}>
+              لوحة تحكم الأرشيف
+            </span>
+          </div>
+
+          <div className="grid h-[calc(100%-32px)] grid-cols-[58px_1fr]">
+            <div className={`flex flex-col items-center gap-4 border-l pt-4 ${darkMode ? "border-[#4A443B] bg-[#26231F]" : "border-[#E6DCC6] bg-white"}`}>
+              <span className="mb-1 grid h-7 w-7 place-items-center rounded-lg bg-[#F7B83E] text-[#2B2B2B]">
+                <Archive size={14} />
+              </span>
+              <FileText size={15} className={darkMode ? "text-[#F7B83E]" : "text-[#C77A00]"} />
+              <Video size={15} className={darkMode ? "text-[#A39B8B]" : "text-[#6B655A]"} />
+              <Headphones size={15} className={darkMode ? "text-[#A39B8B]" : "text-[#6B655A]"} />
+              <ImageIcon size={15} className={darkMode ? "text-[#A39B8B]" : "text-[#6B655A]"} />
+            </div>
+
+            <div className="p-5">
+              <div className={`h-2.5 w-28 rounded ${darkMode ? "bg-[#4A443B]" : "bg-[#E6DCC6]"}`} />
+              <div className={`mt-2 h-1.5 w-40 rounded ${darkMode ? "bg-[#37322B]" : "bg-[#F0E8D6]"}`} />
+
+              <div className="mt-4 grid grid-cols-3 gap-2">
+                {[FileText, Video, Headphones].map((Icon, index) => (
+                  <div
+                    key={index}
+                    className={`h-15.5 rounded-lg border p-2.5 ${darkMode ? "border-[#4A443B] bg-[#26231F]" : "border-[#E6DCC6] bg-white"}`}
+                  >
+                    <Icon size={14} className={darkMode ? "text-[#F7B83E]" : "text-[#C77A00]"} />
+                    <i className={`mt-3 block h-1.5 w-12 rounded ${darkMode ? "bg-[#4A443B]" : "bg-[#E6DCC6]"}`} />
+                  </div>
+                ))}
+              </div>
+
+              <div className={`mt-3 h-7 rounded-md border ${darkMode ? "border-[#4A443B] bg-[#26231F]" : "border-[#E6DCC6] bg-white"}`} />
+              <div className={`mt-2 h-7 rounded-md border ${darkMode ? "border-[#4A443B] bg-[#26231F]" : "border-[#E6DCC6] bg-white"}`} />
+            </div>
           </div>
         </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }

@@ -59,7 +59,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <div dir="rtl" className=" flex min-h-screen flex-col ">
             <Navbar />
 
-            <main className="flex-1 w-full">
+            {/* <main className="flex-1 w-full">
+                {children}
+            </main> */}
+
+            <main className=" min-h-screen min-w-0 transition-[margin] duration-200 lg:mr-(--archive-sidebar-width,260px) " >
                 {children}
             </main>
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { Cairo } from "next/font/google";
+// import { Cairo } from "next/font/google";
+import localFont from "next/font/local";
 
 // import { Geist, Geist_Mono } from "next/font/google";
 
@@ -14,10 +15,20 @@ import ReduxProvider from "./providers/ReduxProvider";
 
 
 
-const cairo = Cairo({
-  subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-cairo",
+// const cairo = Cairo({
+//   subsets: ["arabic"],
+//   weight: ["400", "500", "600", "700"],
+//   variable: "--font-cairo",
+//   display: "swap",
+// });
+
+
+
+
+const cairo = localFont({
+  src: "../public/fonts/Cairo-Variable.ttf",
+  weight: "200 1000 400 600 700",
+  style: "normal",
   display: "swap",
 });
 
@@ -36,7 +47,7 @@ export default function RootLayout({
     <html
       lang="ar"
       dir="rtl"
-      className={`${cairo.variable} h-full antialiased`}
+      className={`${cairo.className} h-full antialiased`}
       // className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-screen flex-col bg-[#f5f7fb]">
