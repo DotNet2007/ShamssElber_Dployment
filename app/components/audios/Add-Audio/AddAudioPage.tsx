@@ -32,7 +32,7 @@ import {
 } from "lucide-react";
 
 
-import SpeakersSelector from "../../ui/SpeakersSelector";
+// import SpeakersSelector from "../../ui/SpeakersSelector";
 import AddItemModal from "@/app/(archive)/videos/add/AddItemModal";
 import { formatFileSize, formatServerDate } from "@/app/helpers/videoHelper";
 import { getArabicDayName } from "@/app/helpers/getArabicDayName";
@@ -124,8 +124,8 @@ export default function AddAudioPage() {
     productEntitiesTwoIsLoading,
     songs,
     songsIsLoading,
-    speakers,
-    speakersIsLoading,
+    // speakers,
+    // speakersIsLoading,
     events,
     eventsIsLoading,
     refetchEvents,
@@ -178,10 +178,10 @@ export default function AddAudioPage() {
     // Hymn / speakers / channel
     hymnName,
     setHymnName,
-    selectedSpeakerCode,
-    setSelectedSpeakerCode,
-    manualSpeakers,
-    setManualSpeakers,
+    // selectedSpeakerCode,
+    // setSelectedSpeakerCode,
+    // manualSpeakers,
+    // setManualSpeakers,
     channelName,
     setChannelName,
 
@@ -884,7 +884,7 @@ export default function AddAudioPage() {
 
             {/* SPEAKERS */}
 
-            <FormGroup label="اسم المتكلم">
+            {/* <FormGroup label="اسم المتكلم">
               <SpeakersSelector
                 onAdd={() => openAddModal("speaker")}
                 isAdmin={isAdmin}
@@ -896,7 +896,7 @@ export default function AddAudioPage() {
                 onSelectedChange={setSelectedSpeakerCode}
                 onManualChange={setManualSpeakers}
               />
-            </FormGroup>
+            </FormGroup> */}
 
             {/* CONTENT TYPE */}
 

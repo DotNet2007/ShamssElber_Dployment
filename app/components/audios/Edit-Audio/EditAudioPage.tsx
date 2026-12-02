@@ -40,7 +40,7 @@ import { getArabicDayName } from "@/app/helpers/getArabicDayName";
 import { toast } from "sonner";
 import { getApiErrorMessage } from "@/app/helpers/edit-video/editVideo.helpers";
 import { useAuth } from "@/app/context/AuthContext";
-import SpeakersSelector from "../../ui/SpeakersSelector";
+// import SpeakersSelector from "../../ui/SpeakersSelector";
 import AddItemModal from "@/app/(archive)/videos/add/AddItemModal";
 
 type AudioSource = "device" | "server";
@@ -121,8 +121,8 @@ export default function EditAudioPage() {
     songs,
     songsIsLoading,
 
-    speakers,
-    speakersIsLoading,
+    // speakers,
+    // speakersIsLoading,
 
     events,
     eventsIsLoading,
@@ -209,11 +209,11 @@ export default function EditAudioPage() {
     // speakerName,
     // setSpeakerName,
 
-    selectedSpeakerCode,
-    setSelectedSpeakerCode,
+    // selectedSpeakerCode,
+    // setSelectedSpeakerCode,
 
-    manualSpeakers,
-    setManualSpeakers,
+    // manualSpeakers,
+    // setManualSpeakers,
 
     channelName,
     setChannelName,
@@ -1266,7 +1266,7 @@ export default function EditAudioPage() {
 
               {/* SPEAKER */}
 
-              <FormGroup label="اسم المتكلم">
+              {/* <FormGroup label="اسم المتكلم">
                 <SpeakersSelector
                   onAdd={() => openAddModal("speaker")}
                   isAdmin={isAdmin}
@@ -1278,7 +1278,7 @@ export default function EditAudioPage() {
                   onSelectedChange={setSelectedSpeakerCode}
                   onManualChange={setManualSpeakers}
                 />
-              </FormGroup>
+              </FormGroup> */}
 
               {/* CONTENT TYPE */}
 
