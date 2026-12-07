@@ -222,7 +222,7 @@ export const videosDropdownAPI = createApi({
       query: () => "/api/dropdown/events",
     }),
 
-    addEvent: builder.mutation<any, { DescA: string }>({
+    addEvent: builder.mutation<any, { DescA: string, isRepeated: boolean }>({
       query: (body) => ({
         url: "/api/dropdown/events",
         method: "POST",

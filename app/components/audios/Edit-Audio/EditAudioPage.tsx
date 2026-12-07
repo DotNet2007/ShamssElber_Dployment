@@ -1169,6 +1169,7 @@ export default function EditAudioPage() {
 
                                     const result = await addEvent({
                                       DescA: value,
+                                      isRepeated: false,
                                     }).unwrap();
 
                                     const newCode =

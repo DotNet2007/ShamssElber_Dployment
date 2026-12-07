@@ -915,6 +915,33 @@ export const videosApi = createApi({
       }),
     }),
 
+    getViewerVideos: builder.query<any, VideoListParams>({
+      query: ({
+        page = 1,
+        limit = 20,
+        search = "",
+        dateFrom = "",
+        dateTo = "",
+        sortBy = "Code",
+        sortOrder = "desc",
+        columnSearch = {},
+      }) => ({
+        url: "/api/videos/submitted",
+        method: "GET",
+        params: {
+          page,
+          limit,
+          search,
+          dateFrom,
+          dateTo,
+          sortBy,
+          sortOrder,
+          columnSearch: JSON.stringify(columnSearch),
+        },
+      }),
+      providesTags: ["Videos"],
+    }),
+
   }),
 });
 
@@ -930,6 +957,11 @@ export const {
   useCreateServerVideoDraftMutation,
   useGetAllVideosQuery,
   useGetMyVideosQuery,
+
+  // Viewer
+  useGetViewerVideosQuery,
+  useLazyGetViewerVideosQuery,
+
   useGetVideoByCodeQuery,
   useUpdateVideoMutation,
   useSubmitVideoMutation,

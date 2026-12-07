@@ -12,7 +12,7 @@
 //   Headphones,
 //   Image as ImageIcon,
 //   FileText,
-//   UserRound,
+//   Users,
 //   LogOut,
 //   Menu,
 //   X,
@@ -22,10 +22,16 @@
 //   PanelRightClose,
 //   PanelRightOpen,
 //   ChevronDown,
+//   ArrowUp,
+//   Settings,
+//   Eye,
+//   MessageSquareQuote,
 // } from "lucide-react";
 
 // import type { LucideIcon } from "lucide-react";
 // import { useAuth } from "@/app/context/AuthContext";
+// import { useGetCenterVisionQuery } from "@/app/services/centerVision-api";
+
 
 // // ======================================================
 // // THEME
@@ -60,6 +66,7 @@
 // type NavigationItem = {
 //   href: string;
 //   label: string;
+//   englishLabel?: string;
 //   icon: LucideIcon;
 //   active?: boolean;
 //   children?: NavigationItem[];
@@ -71,6 +78,11 @@
 
 // export default function Navbar() {
 //   const auth = useAuth();
+
+//   const { data: centerVisionResponse } = useGetCenterVisionQuery();
+//   const archiveDescription = centerVisionResponse?.data?.Vision ?? "";
+
+//   // console.log(centerVisionResponse)
 
 //   const pathname = usePathname();
 //   const router = useRouter();
@@ -148,6 +160,30 @@
 //   const user = auth.user;
 //   const isAdminUser = user?.isAdmin === true;
 
+
+//   const [showScrollTop, setShowScrollTop] = useState(false);
+
+//   useEffect(() => {
+//     const handleScroll = () => {
+//       setShowScrollTop(window.scrollY > 100);
+//     };
+
+//     window.addEventListener("scroll", handleScroll, { passive: true });
+
+//     handleScroll();
+
+//     return () => {
+//       window.removeEventListener("scroll", handleScroll);
+//     };
+//   }, []);
+
+//   const scrollToTop = () => {
+//     window.scrollTo({
+//       top: 0,
+//       behavior: "smooth",
+//     });
+//   };
+
 //   // ====================================================
 //   // NAVIGATION
 //   // ====================================================
@@ -156,76 +192,103 @@
 //     ? [
 //         {
 //           href: "/",
-//           label: "الرئيسية",
+//           label: "الرئيسية", englishLabel: "Home",
 //           icon: Home,
 //           active: pathname === "/",
 //         },
 //         {
 //           href: "/videos",
-//           label: "أرشيف الفيديو   Archive Video",
+//           label: "أرشيف الفيديو", englishLabel: "Video Archive",
 //           icon: Video,
 //           active: isPathActive("/videos"),
 //           children: [
-//             { href: "/videos", label: "الانتاج النهائى", icon: Video },
-//             { href: "/videos/add", label: "إضافة فيديو", icon: Video },
-//             {
-//               href: "/videos/raw-camera",
-//               label: "مقاطع خام من الكاميرا",
-//               icon: Video,
-//             },
-//             {
-//               href: "/videos/making-bts",
-//               label: "كواليس التصوير",
-//               icon: Video,
-//             },
-//             {
-//               href: "/videos/library",
-//               label: "مكتبة الفيديوهات",
-//               icon: Video,
-//             },
+//             { href: "/videos", label: "الانتاج النهائى", englishLabel: "Final Production", icon: Video },
+//             // { href: "/videos/add", label: "إضافة فيديو", englishLabel: "Add Video", icon: Video },
+//             { href: "/videos/raw-camera", label: "مقاطع خام من الكاميرا", englishLabel: "Raw Footage", icon: Video, },
+//             { href: "/videos/making-bts", label: "كواليس التصوير", englishLabel: "Making of BTS", icon: Video, },
+//             { href: "/videos/library", label: "مكتبة الفيديوهات", englishLabel: "Video Library", icon: Video, },
 //           ],
 //         },
 //         {
-//           href: "/audios",
-//           label: "الأوديو",
+//           href: "/audioss",
+//           label: "أرشيف الصوت", englishLabel: "Audio Archive ",
 //           icon: Headphones,
 //           active: isPathActive("/audios"),
+//           children: [
+//             { href: "/audios", label: "الانتاج النهائى", englishLabel: "Final Production", icon: Headphones },
+//             { href: "/audios/library", label: "مكتبة الأوديو", englishLabel: "Audio Library", icon: Headphones, },
+//           ],
 //         },
 //         {
-//           href: "/images",
-//           label: "الصور",
+//           href: "/imagess",
+//           label: "أرشيف الصور", englishLabel: "Photo Archive",
 //           icon: ImageIcon,
 //           active: isPathActive("/images"),
+//           children: [
+//             { href: "/images", label: "صور", englishLabel: "Photos", icon: ImageIcon },
+//             { href: "/images/project-files", label: "ملفات برامج التصميم", englishLabel: "Project Files", icon: ImageIcon },
+//             { href: "/images/library", label: "مكتبة الصور", englishLabel: "Image Library", icon: ImageIcon, },
+//           ],
 //         },
 //         {
-//           href: "/files",
-//           label: "الملفات",
+//           href: "/filess",
+//           label: "أرشيف الملفات", englishLabel: "File Archive ",
 //           icon: FileText,
 //           active: isPathActive("/files"),
 //         },
 //         {
-//           href: "/deacons",
-//           label: "المكرسين",
-//           icon: UserRound,
+//           href: "/deaconss",
+//           label: "أرشيف ُمكرسي شمس البر", englishLabel: "Shams Elber Consecrated Archive",
+//           icon: Users,
 //           active: isPathActive("/deacons"),
 //         },
 //         {
-//           href: "/categories",
-//           label: "القوائم",
+//           href: "/categoriess",
+//           label: "القوائم", englishLabel: "Categories",
 //           icon: FolderTree,
 //           active:
 //             isPathActive("/categories") ||
 //             isPathActive("/admin/dropdowns"),
 //           children: [
 //             {
-//               href: "/categories",
-//               label: "كل القوائم",
+//               href: "/categoriess",
+//               label: "كل القوائم", englishLabel: "All Categories",
 //               icon: FolderTree,
 //             },
 //             {
 //               href: "/admin/dropdowns",
-//               label: "القوائم المنسدلة",
+//               label: "القوائم المنسدلة", englishLabel: "Dropdown Lists",
 //               icon: FolderTree,
+//             },
+//           ],
+//         },
+//         {
+//           href: "/settings",
+//           label: "الإعدادات",
+//           englishLabel: "Settings",
+//           icon: Settings,
+//           active: pathname.startsWith("/settings"),
+//           children: [
+//             {
+//               href: "/settings/account",
+//               label: "الحساب",
+//               englishLabel: "Account",
+//               icon: Users,
+//               active: pathname === "/settings/account",
+//             },
+//             {
+//               href: "/admin/center-vision",
+//               label: "رؤية المركز",
+//               englishLabel: "Center Vision",
+//               icon: Eye,
+//               active: pathname.startsWith("/admin/center-vision"),
+//             },
+//             {
+//               href: "/admin/motivational-phrases",
+//               label: "العبارات التحفيزية",
+//               englishLabel: "Motivational Phrases",
+//               icon: MessageSquareQuote,
+//               active: pathname.startsWith("/admin/motivational-phrases"),
 //             },
 //           ],
 //         },
@@ -233,52 +296,47 @@
 //     : [
 //         {
 //           href: "/",
-//           label: "الرئيسية",
+//           label: "الرئيسية", englishLabel: "Home",
 //           icon: Home,
 //           active: pathname === "/",
 //         },
 //         {
 //           href: "/videos",
-//           label: "الفيديو",
+//           label: "أرشيف الفيديو", englishLabel: "Video Archive",
 //           icon: Video,
 //           active: isPathActive("/videos"),
 //           children: [
-//             {
-//               href: "/videos",
-//               label: "كل الفيديوهات",
-//               icon: Video,
-//             },
-//             {
-//               href: "/videos/add",
-//               label: "إضافة فيديو (تجريبي)",
-//               icon: Video,
-//             },
+//             { href: "/videos", label: "الانتاج النهائى", englishLabel: "Final Production", icon: Video },
+//             // { href: "/videos/add", label: "إضافة فيديو", englishLabel: "Add Video", icon: Video },
+//             { href: "/videos/raw-camera", label: "مقاطع خام من الكاميرا", englishLabel: "Raw Footage", icon: Video, },
+//             { href: "/videos/making-bts", label: "كواليس التصوير", englishLabel: "Making of BTS", icon: Video, },
+//             { href: "/videos/library", label: "مكتبة الفيديوهات", englishLabel: "Video Library", icon: Video, },
 //           ],
 //         },
 //         {
-//           href: "/audios",
-//           label: "الأوديو",
+//           href: "/audioss",
+//           label: "أرشيف الصوت", englishLabel: "Audio Archive ",
 //           icon: Headphones,
 //           active: isPathActive("/audios"),
+//           children: [
+//             { href: "/audios", label: "الانتاج النهائى", englishLabel: "Final Production", icon: Headphones },
+//             { href: "/audios/library", label: "مكتبة الأوديو", englishLabel: "Audio Library", icon: Headphones, },
+//           ],
 //         },
 //         {
-//           href: "/images",
-//           label: "الصور",
+//           href: "/imagess",
+//           label: "أرشيف الصور", englishLabel: "Photo Archive",
 //           icon: ImageIcon,
 //           active: isPathActive("/images"),
+//           children: [
+//             { href: "/imagess", label: "صور", englishLabel: "Photos", icon: ImageIcon },
+//             { href: "/images/project-files", label: "ملفات برامج التصميم", englishLabel: "Project Files", icon: ImageIcon },
+//             { href: "/images/library", label: "مكتبة الصور", englishLabel: "Image Library", icon: ImageIcon, },
+//           ],
 //         },
-//         {
-//           href: "/files",
-//           label: "الملفات",
-//           icon: FileText,
-//           active: isPathActive("/files"),
-//         },
-//         {
-//           href: "/deacons",
-//           label: "المكرسين",
-//           icon: UserRound,
-//           active: isPathActive("/deacons"),
-//         },
+//         { href: "/filess", label: "أرشيف الملفات", englishLabel: "File Archive ", icon: FileText, active: isPathActive("/files"), },
+//         { href: "/deaconss", label: "أرشيف ُمكرسي شمس البر", englishLabel: "Shams Elber Consecrated Archive", icon: Users, active: isPathActive("/deacons"), },
+//         { href: "/account", label: "إعدادات الحساب", englishLabel: "Account Settings", icon: Settings },
 //       ];
 
 //   // ====================================================
@@ -291,12 +349,14 @@
 //     .map((item) => {
 //       if (!normalizedSearch) return item;
 
-//       const parentMatches = item.label
-//         .toLocaleLowerCase()
-//         .includes(normalizedSearch);
+//       const parentMatches =
+//         item.label.toLocaleLowerCase().includes(normalizedSearch) ||
+//         item.englishLabel?.toLocaleLowerCase().includes(normalizedSearch);
 
-//       const matchingChildren = item.children?.filter((child) =>
-//         child.label.toLocaleLowerCase().includes(normalizedSearch)
+//       const matchingChildren = item.children?.filter(
+//         (child) =>
+//           child.label.toLocaleLowerCase().includes(normalizedSearch) ||
+//           child.englishLabel?.toLocaleLowerCase().includes(normalizedSearch)
 //       );
 
 //       if (parentMatches) return item;
@@ -343,50 +403,6 @@
 //   const closeMobileMenu = () => {
 //     setMobileMenuOpen(false);
 //   };
-
-//   // ====================================================
-//   // OFFICIAL SHAMS ELBER COLOR SYSTEM
-//   // ====================================================
-
-//   // const colors = {
-//   //   // Backgrounds
-//   //   page: darkMode ? "#1F1D1A" : "#FFFDF8",
-//   //   section: darkMode ? "#26231F" : "#FFF6E0",
-//   //   card: darkMode ? "#2E2A25" : "#FFFFFF",
-//   //   elevated: darkMode ? "#38332D" : "#FFFFFF",
-//   //   input: darkMode ? "#26231F" : "#FFFFFF",
-
-//   //   // Typography
-//   //   heading: darkMode ? "#FAF6EC" : "#363636",
-//   //   body: darkMode ? "#E6E0D3" : "#4A4A4A",
-//   //   secondary: darkMode ? "#B8B0A0" : "#5E5A52",
-//   //   muted: darkMode ? "#8F887A" : "#766F63",
-//   //   link: darkMode ? "#F7D75A" : "#9A5B00",
-
-//   //   // Brand
-//   //   primary: "#F7B83E",
-//   //   secondaryBrand: "#F7D75A",
-//   //   accent: darkMode ? "#FFC95C" : "#E8890C",
-
-//   //   // Icons
-//   //   icon: darkMode ? "#E6E0D3" : "#363636",
-//   //   iconSecondary: darkMode ? "#A39B8B" : "#6B655A",
-//   //   iconAccent: darkMode ? "#F7B83E" : "#C77A00",
-
-//   //   // Borders
-//   //   border: darkMode ? "#4A443B" : "#E6DCC6",
-//   //   subtleBorder: darkMode ? "#37322B" : "#F0E8D6",
-//   //   focus: darkMode ? "#F7D75A" : "#B86E00",
-
-//   //   // Selection
-//   //   selected: darkMode ? "#3D3320" : "#FFF0C7",
-
-//   //   // Buttons
-//   //   buttonHover: darkMode ? "#FFC95C" : "#F0A81F",
-
-//   //   // Primary button text
-//   //   buttonText: "#2B2B2B",
-//   // };
 
 //   // ====================================================
 //   // THEME CLASSES
@@ -442,7 +458,7 @@
 //             title={!mobile && collapsed ? item.label : undefined}
 //             aria-current={isActive && !hasChildren ? "page" : undefined}
 //             className={`
-//               group relative flex h-11 min-w-0 flex-1
+//               group relative flex min-h-12 min-w-0 flex-1
 //               items-center gap-3 rounded-xl px-3
 //               text-sm font-semibold no-underline
 //               transition-all duration-200
@@ -473,8 +489,15 @@
 //             />
 
 //             {(!collapsed || mobile) && (
-//               <span className="min-w-0 flex-1 truncate">
-//                 {item.label}
+//               <span className="flex min-w-0 flex-1 flex-col items-start justify-center leading-tight">
+//                 {item.englishLabel && (
+//                   <span className="truncate text-[12px] font-bold">
+//                     {item.englishLabel}
+//                   </span>
+//                 )}
+//                 <span className="truncate text-[11px] font-medium opacity-80">
+//                   {item.label}
+//                 </span>
 //               </span>
 //             )}
 
@@ -540,7 +563,7 @@
 //                   onClick={mobile ? closeMobileMenu : undefined}
 //                   aria-current={childActive ? "page" : undefined}
 //                   className={`
-//                     flex min-h-9 items-center gap-2
+//                     flex min-h-11 items-center gap-2
 //                     rounded-lg px-3 py-2
 //                     text-xs font-semibold
 //                     transition-colors
@@ -558,8 +581,15 @@
 //                 >
 //                   <ChildIcon size={15} className="shrink-0" />
 
-//                   <span className="truncate">
-//                     {child.label}
+//                   <span className="flex min-w-0 flex-1 flex-col items-start leading-tight">
+//                     {child.englishLabel && (
+//                       <span className="truncate text-[11px] font-bold">
+//                         {child.englishLabel}
+//                       </span>
+//                     )}
+//                     <span className="truncate text-[10px] font-medium opacity-80">
+//                       {child.label}
+//                     </span>
 //                   </span>
 //                 </Link>
 //               );
@@ -667,13 +697,6 @@
 //       )}
 //     </button>
 //   );
-
-//   // ====================================================
-//   // ARCHIVE DESCRIPTION
-//   // ====================================================
-
-//   const archiveDescription =
-//     "وَلَكُمْ أَيُّهَا الْمُتَّقُونَ اسْمِي تُشْرِقُ شَمْسُ الْبِرِّ وَالشِّفَاءُ فِي أَجْنِحَتِهَا (ملاخي ٤: ٢)";
 
 //   // ====================================================
 //   // SIDEBAR
@@ -1037,9 +1060,38 @@
 //           {logoutButton(true)}
 //         </div>
 //       </aside>
+
+//       {/* SCROLL TO TOP BUTTON */}
+//       <button
+//         type="button"
+//         onClick={scrollToTop}
+//         aria-label="العودة إلى أعلى الصفحة"
+//         title="العودة إلى أعلى الصفحة"
+//         className={`
+//           fixed bottom-6 left-6 z-10000
+//           grid size-12 place-items-center
+//           rounded-full border shadow-lg
+//           transition-all duration-300
+//           hover:-translate-y-1 hover:shadow-xl
+//           focus-visible:outline-none focus-visible:ring-2
+//           ${
+//             showScrollTop
+//               ? "translate-y-0 scale-100 opacity-100"
+//               : "pointer-events-none translate-y-5 scale-75 opacity-0"
+//           }
+//           ${
+//             darkMode
+//               ? "border-[#6A5730] bg-[#F7B83E] text-[#2B2B2B] hover:bg-[#FFC95C] focus-visible:ring-[#F7D75A]"
+//               : "border-[#E6DCC6] bg-[#F7B83E] text-[#2B2B2B] hover:bg-[#F0A81F] focus-visible:ring-[#B86E00]"
+//           }
+//         `}
+//       >
+//         <ArrowUp size={22} strokeWidth={2.5} />
+//       </button>
 //     </>
 //   );
 // }
+
 
 
 
@@ -1059,7 +1111,7 @@ import {
   Headphones,
   Image as ImageIcon,
   FileText,
-  UserRound,
+  Users,
   LogOut,
   Menu,
   X,
@@ -1072,6 +1124,7 @@ import {
   ArrowUp,
   Settings,
   Eye,
+  MessageSquareQuote,
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
@@ -1128,7 +1181,7 @@ export default function Navbar() {
   const { data: centerVisionResponse } = useGetCenterVisionQuery();
   const archiveDescription = centerVisionResponse?.data?.Vision ?? "";
 
-  console.log(centerVisionResponse)
+  // console.log(centerVisionResponse)
 
   const pathname = usePathname();
   const router = useRouter();
@@ -1285,7 +1338,7 @@ export default function Navbar() {
         {
           href: "/deaconss",
           label: "أرشيف ُمكرسي شمس البر", englishLabel: "Shams Elber Consecrated Archive",
-          icon: UserRound,
+          icon: Users,
           active: isPathActive("/deacons"),
         },
         {
@@ -1309,10 +1362,33 @@ export default function Navbar() {
           ],
         },
         {
-          href: "/settings", label: "الإعدادات", englishLabel: "Settings", icon: Settings,
+          href: "/settings",
+          label: "الإعدادات",
+          englishLabel: "Settings",
+          icon: Settings,
+          active: pathname.startsWith("/settings"),
           children: [
-            { href: "/settings/account", label: "الحساب", englishLabel: "Account", icon: UserRound },
-            { href: "/settings/center-vision", label: "رؤية المركز", englishLabel: "Center Vision", icon: Eye, },
+            {
+              href: "/settings/account",
+              label: "الحساب",
+              englishLabel: "Account",
+              icon: Users,
+              active: pathname === "/settings/account",
+            },
+            {
+              href: "/admin/center-vision",
+              label: "رؤية المركز",
+              englishLabel: "Center Vision",
+              icon: Eye,
+              active: pathname.startsWith("/admin/center-vision"),
+            },
+            {
+              href: "/admin/motivational-phrases",
+              label: "العبارات التحفيزية",
+              englishLabel: "Motivational Phrases",
+              icon: MessageSquareQuote,
+              active: pathname.startsWith("/admin/motivational-phrases"),
+            },
           ],
         },
       ]
@@ -1357,21 +1433,9 @@ export default function Navbar() {
             { href: "/images/library", label: "مكتبة الصور", englishLabel: "Image Library", icon: ImageIcon, },
           ],
         },
-        {
-          href: "/filess",
-          label: "أرشيف الملفات", englishLabel: "File Archive ",
-          icon: FileText,
-          active: isPathActive("/files"),
-        },
-        {
-          href: "/deaconss",
-          label: "أرشيف ُمكرسي شمس البر", englishLabel: "Shams Elber Consecrated Archive",
-          icon: UserRound,
-          active: isPathActive("/deacons"),
-        },
-        {
-          href: "/account", label: "إعدادات الحساب", englishLabel: "Account Settings", icon: Settings,
-        },
+        { href: "/filess", label: "أرشيف الملفات", englishLabel: "File Archive ", icon: FileText, active: isPathActive("/files"), },
+        { href: "/deaconss", label: "أرشيف ُمكرسي شمس البر", englishLabel: "Shams Elber Consecrated Archive", icon: Users, active: isPathActive("/deacons"), },
+        { href: "/account", label: "إعدادات الحساب", englishLabel: "Account Settings", icon: Settings },
       ];
 
   // ====================================================
@@ -1438,50 +1502,6 @@ export default function Navbar() {
   const closeMobileMenu = () => {
     setMobileMenuOpen(false);
   };
-
-  // ====================================================
-  // OFFICIAL SHAMS ELBER COLOR SYSTEM
-  // ====================================================
-
-  // const colors = {
-  //   // Backgrounds
-  //   page: darkMode ? "#1F1D1A" : "#FFFDF8",
-  //   section: darkMode ? "#26231F" : "#FFF6E0",
-  //   card: darkMode ? "#2E2A25" : "#FFFFFF",
-  //   elevated: darkMode ? "#38332D" : "#FFFFFF",
-  //   input: darkMode ? "#26231F" : "#FFFFFF",
-
-  //   // Typography
-  //   heading: darkMode ? "#FAF6EC" : "#363636",
-  //   body: darkMode ? "#E6E0D3" : "#4A4A4A",
-  //   secondary: darkMode ? "#B8B0A0" : "#5E5A52",
-  //   muted: darkMode ? "#8F887A" : "#766F63",
-  //   link: darkMode ? "#F7D75A" : "#9A5B00",
-
-  //   // Brand
-  //   primary: "#F7B83E",
-  //   secondaryBrand: "#F7D75A",
-  //   accent: darkMode ? "#FFC95C" : "#E8890C",
-
-  //   // Icons
-  //   icon: darkMode ? "#E6E0D3" : "#363636",
-  //   iconSecondary: darkMode ? "#A39B8B" : "#6B655A",
-  //   iconAccent: darkMode ? "#F7B83E" : "#C77A00",
-
-  //   // Borders
-  //   border: darkMode ? "#4A443B" : "#E6DCC6",
-  //   subtleBorder: darkMode ? "#37322B" : "#F0E8D6",
-  //   focus: darkMode ? "#F7D75A" : "#B86E00",
-
-  //   // Selection
-  //   selected: darkMode ? "#3D3320" : "#FFF0C7",
-
-  //   // Buttons
-  //   buttonHover: darkMode ? "#FFC95C" : "#F0A81F",
-
-  //   // Primary button text
-  //   buttonText: "#2B2B2B",
-  // };
 
   // ====================================================
   // THEME CLASSES
@@ -1798,15 +1818,14 @@ export default function Navbar() {
           ${collapsed ? "w-19" : "w-65"}
         `}
       >
-        {/* Logo Header */}
+        {/* Sidebar Logo / Collapse Header */}
 
         <div
           className={`
-            flex h-25 shrink-0 items-center
-            border-b px-4
-
+            flex shrink-0 items-center border-b px-3
+            transition-all duration-200
+            ${collapsed ? "h-25 justify-center" : "h-25 justify-between"}
             ${darkMode ? "border-[#4A443B]" : "border-[#E6DCC6]"}
-            ${collapsed ? "justify-center" : "justify-between"}
           `}
         >
           {!collapsed && (
@@ -1824,7 +1843,7 @@ export default function Navbar() {
                 alt="OCR Archive"
                 fill
                 priority
-                sizes="150px"
+                sizes="160px"
                 className="object-contain"
               />
             </Link>
@@ -1835,10 +1854,11 @@ export default function Navbar() {
             onClick={() => setCollapsed((prev) => !prev)}
             title={collapsed ? "توسيع القائمة" : "تصغير القائمة"}
             aria-label={collapsed ? "توسيع القائمة" : "تصغير القائمة"}
+            aria-expanded={!collapsed}
             className={`
-              grid size-9 shrink-0 place-items-center
+              grid shrink-0 place-items-center
               rounded-lg transition-all duration-200
-
+              ${collapsed ? "size-11" : "size-9"}
               ${
                 darkMode
                   ? "text-[#A39B8B] hover:bg-[#38332D] hover:text-[#FAF6EC]"
@@ -1847,7 +1867,7 @@ export default function Navbar() {
             `}
           >
             {collapsed ? (
-              <PanelRightOpen size={19} />
+              <PanelRightOpen size={22} />
             ) : (
               <PanelRightClose size={19} />
             )}
@@ -1922,6 +1942,27 @@ export default function Navbar() {
         {/* Search + Archive Description */}
 
         <div className="flex min-w-0 flex-1 items-center gap-5">
+          {collapsed && (
+            <Link
+              href="/"
+              aria-label="OCR Archive Home"
+              className="relative h-40 w-40 shrink-0"
+            >
+              <Image
+                src={
+                  darkMode
+                    ? "/white-text-logo.png"
+                    : "/black-text-logo.png"
+                }
+                alt="OCR Archive"
+                fill
+                priority
+                sizes="160px"
+                className="object-contain"
+              />
+            </Link>
+          )}
+
           {renderSearchInput()}
 
           <p

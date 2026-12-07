@@ -37,7 +37,7 @@ export default function VideoPlayerModal({
       className="
         fixed
         inset-0
-        z-[100]
+        z-99
         flex
         items-center
         justify-center

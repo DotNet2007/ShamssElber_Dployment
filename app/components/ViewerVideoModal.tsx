@@ -113,7 +113,7 @@ export default function ViewerVideoModal({
   return (
     <div
       className="
-        fixed inset-0 z-100
+        fixed inset-0 z-10000
         flex items-center justify-center
         bg-black/70 p-4 backdrop-blur-sm
       "

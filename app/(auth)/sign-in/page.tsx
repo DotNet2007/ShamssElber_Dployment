@@ -813,6 +813,8 @@ import {
   Headphones,
   Image as ImageIcon,
   ArrowLeft,
+  Home,
+  Users,
 } from "lucide-react";
 
 import { useAuth } from "@/app/context/AuthContext";
@@ -1123,19 +1125,29 @@ export default function SignInPage() {
         <div className="pointer-events-none absolute -left-40 bottom-10 h-80 w-80 rounded-full bg-[#E8890C]/20 blur-3xl" />
 
         <div className="relative z-10 max-w-137.5">
-          <span className={`mb-5 inline-flex items-center gap-2 rounded-[20px] border px-3 py-2 text-[10px] font-semibold ${darkMode ? "border-[#9A5B00]/20 bg-[#FFFDF8]/35 text-[#2B2B2B]" : "border-[#2B2B2B]/15 bg-white/30 text-[#2B2B2B]"}`}>
+          <span className={`mb-5 inline-flex items-center gap-2 rounded-[20px] border px-3 py-2 text-lg font-semibold ${darkMode ? "border-[#9A5B00]/20 bg-[#FFFDF8]/35 text-[#2B2B2B]" : "border-[#2B2B2B]/15 bg-white/30 text-[#2B2B2B]"}`}>
             <Archive size={14} />
             أرشيف شمس البر
           </span>
           <h2 className="text-4xl font-bold leading-tight text-[#2B2B2B]">
             ذاكرة المعرفة...
             <br />
-            في مكان واحد
           </h2>
-          <p className={`mt-4 max-w-md text-sm leading-7 ${darkMode ? "text-[#2B2B2B]/80" : "text-[#2B2B2B]/80"}`}>
-            وصول أسهل إلى المواد الأرشيفية، وتنظيم أفضل للمحتوى، وتجربة موحدة
-            لإدارة واستكشاف الأرشيف.
-          </p>
+          <div className={`mt-4 max-w-md space-y-4 text-[16px] font-semibold leading-8 `} >
+            <p>
+              بين يديك كنوز حية أودعها روح الله في قلوب آباء ومكرسين، جيلًا بعد جيل，
+              وملأهم بالحكمة والفهم والمعرفة وكل صنعة لاختراع مخترعات...
+            </p>
+
+            <p>
+              نحن نمنحك الخريطة، فابدأ رحلة البحث.
+              <br />
+              وتذكّر
+              <span className="font-semibold text-[#C77A00]">
+                «الأرشيف ليس مجرد ماضٍ نحتفظ به، بل هو وقود لإبداعات جديدة».
+              </span>
+            </p>
+          </div>
         </div>
 
         {/* Decorative archive dashboard preview */}
@@ -1147,19 +1159,20 @@ export default function SignInPage() {
             <span className="h-2 w-2 rounded-full bg-[#E5BC69]" />
             <span className="h-2 w-2 rounded-full bg-[#6EAA91]" />
             <span className={`mr-3 text-[9px] font-semibold ${darkMode ? "text-[#8F887A]" : "text-[#766F63]"}`}>
-              لوحة تحكم الأرشيف
+              خريطة وصولك للكنز
             </span>
           </div>
 
           <div className="grid h-[calc(100%-32px)] grid-cols-[58px_1fr]">
             <div className={`flex flex-col items-center gap-4 border-l pt-4 ${darkMode ? "border-[#4A443B] bg-[#26231F]" : "border-[#E6DCC6] bg-white"}`}>
               <span className="mb-1 grid h-7 w-7 place-items-center rounded-lg bg-[#F7B83E] text-[#2B2B2B]">
-                <Archive size={14} />
+                <Home size={14} />
               </span>
-              <FileText size={15} className={darkMode ? "text-[#F7B83E]" : "text-[#C77A00]"} />
               <Video size={15} className={darkMode ? "text-[#A39B8B]" : "text-[#6B655A]"} />
               <Headphones size={15} className={darkMode ? "text-[#A39B8B]" : "text-[#6B655A]"} />
               <ImageIcon size={15} className={darkMode ? "text-[#A39B8B]" : "text-[#6B655A]"} />
+              <FileText size={15} className={darkMode ? "text-[#A39B8B]" : "text-[#6B655A]"} />
+              <Users size={15} className={darkMode ? "text-[#A39B8B]" : "text-[#6B655A]"} />
             </div>
 
             <div className="p-5">
@@ -1167,7 +1180,7 @@ export default function SignInPage() {
               <div className={`mt-2 h-1.5 w-40 rounded ${darkMode ? "bg-[#37322B]" : "bg-[#F0E8D6]"}`} />
 
               <div className="mt-4 grid grid-cols-3 gap-2">
-                {[FileText, Video, Headphones].map((Icon, index) => (
+                {[Video, Headphones, ImageIcon, FileText, Users].map((Icon, index) => (
                   <div
                     key={index}
                     className={`h-15.5 rounded-lg border p-2.5 ${darkMode ? "border-[#4A443B] bg-[#26231F]" : "border-[#E6DCC6] bg-white"}`}

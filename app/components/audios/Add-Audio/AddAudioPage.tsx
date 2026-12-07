@@ -821,6 +821,7 @@ export default function AddAudioPage() {
                                 try {
                                   const result = await addEvent({
                                     DescA: value,
+                                    isRepeated: false
                                   }).unwrap();
 
                                   const newCode =

@@ -35,7 +35,6 @@ import {
   ChevronLeft,
   RefreshCw,
   Home,
-  Quote,
   User2Icon,
   ExternalLink,
 } from "lucide-react";
@@ -59,6 +58,47 @@ import SpeakersSelector from "../../ui/SpeakersSelector";
 import AddItemModal from "@/app/(archive)/videos/add/AddItemModal";
 
 type VideoSource = "device" | "server";
+
+type SkeletonProps = { className?: string; darkMode: boolean };
+type SkeletonFieldProps = { darkMode: boolean; wide?: boolean };
+type SkeletonSectionHeaderProps = { darkMode: boolean; wide?: boolean };
+
+// Keep skeleton components at module scope so React preserves component identity.
+function Skeleton({ className = "", darkMode }: SkeletonProps) {
+  const skeletonLine = darkMode ? "bg-[#4A443B]" : "bg-[#EEE7D8]";
+  return (
+    <div
+      aria-hidden="true"
+      className={`animate-pulse rounded-md ${skeletonLine} ${className}`}
+    />
+  );
+}
+
+function SkeletonField({ darkMode, wide = false }: SkeletonFieldProps) {
+  const skeletonInput = darkMode
+    ? "border-[#4A443B] bg-[#26231F]"
+    : "border-[#E6DCC6] bg-[#FFFDF8]";
+  return (
+    <div className="min-w-0 space-y-2">
+      <Skeleton darkMode={darkMode} className="h-3 w-20" />
+      <div className={`flex h-11 items-center rounded-[9px] border px-3 ${skeletonInput}`}>
+        <Skeleton darkMode={darkMode} className={`h-3 ${wide ? "w-3/4" : "w-1/2"}`} />
+      </div>
+    </div>
+  );
+}
+
+function SkeletonSectionHeader({ darkMode, wide = false }: SkeletonSectionHeaderProps) {
+  return (
+    <div className={`flex items-center gap-3 border-b px-6 py-5 max-[600px]:px-4 ${darkMode ? "border-[#4A443B]" : "border-[#E6DCC6]"}`}>
+      <Skeleton darkMode={darkMode} className="h-9.5 w-9.5 shrink-0 rounded-[10px]" />
+      <div className="min-w-0 flex-1 space-y-2">
+        <Skeleton darkMode={darkMode} className="h-4 w-36 max-w-[55%]" />
+        <Skeleton darkMode={darkMode} className={`h-3 ${wide ? "w-64" : "w-48"} max-w-[75%]`} />
+      </div>
+    </div>
+  );
+}
 
 export default function EditVideoPage() {
   const darkMode = useSavedTheme();
@@ -337,7 +377,6 @@ export default function EditVideoPage() {
 
 
 
-  const textHeading = darkMode ? "text-[#FAF6EC]" : "text-[#363636]";
 
   const isSeparateTranslation =
     translations.find(
@@ -345,7 +384,7 @@ export default function EditVideoPage() {
     )?.DescA?.trim().toLowerCase() === "separate";
 
   // ==================================================
-  // LOADING
+  // LOADING SKELETON
   // ==================================================
 
   if (
@@ -354,10 +393,108 @@ export default function EditVideoPage() {
     isVideoLoading ||
     isAuthLoading
   ) {
+    const skeletonPanel = darkMode
+      ? "border-[#4A443B] bg-[#2E2A25]"
+      : "border-[#E6DCC6] bg-white";
+
     return (
-      <main dir="rtl" className={`${` mx-auto w-auto px-5 py-7 ${ darkMode ? "bg-[#1F1D1A] text-[#FAF6EC]" : "bg-[#FFFDF8] text-[#363636]" }`}`} >
-        <div className={`rounded-[14px] border  p-8 text-center text-sm  ${darkMode ? "bg-[#2E2A25] border-[#4A443B] text-[#B8B0A0]" : "bg-white border-[#E6DCC6] text-[#766F63]"}`}>
-          جاري تحميل بيانات الفيديو...
+      <main
+        dir="rtl"
+        aria-label="جاري تحميل بيانات الفيديو"
+        aria-busy="true"
+        className={`w-auto max-w-none px-4 py-7 transition-colors duration-200 sm:px-6 sm:py-9 lg:px-5 max-[768px]:px-3 max-[768px]:py-8.75 ${
+          darkMode
+            ? "bg-[#1F1D1A] text-[#FAF6EC]"
+            : "bg-[#FFFDF8] text-[#4A4A4A]"
+        }`}
+      >
+        {/* PAGE HEADING — mirrors the real breadcrumb and action bar */}
+        <div className="mb-6.25 flex items-center justify-between gap-5 max-[600px]:flex-col max-[600px]:items-start">
+          <div className="flex items-center gap-2">
+            <Skeleton darkMode={darkMode} className="h-3.5 w-16" />
+            <Skeleton darkMode={darkMode} className="h-3 w-3 rounded-full" />
+            <Skeleton darkMode={darkMode} className="h-3.5 w-24" />
+            <Skeleton darkMode={darkMode} className="h-3 w-3 rounded-full" />
+            <Skeleton darkMode={darkMode} className="h-3.5 w-20" />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 max-[600px]:w-full">
+            <Skeleton darkMode={darkMode} className="h-10 w-20 rounded-[9px]" />
+            <Skeleton darkMode={darkMode} className="h-10 w-20 rounded-[9px]" />
+            <Skeleton darkMode={darkMode} className="h-10 w-32 rounded-[9px]" />
+            <Skeleton darkMode={darkMode} className="h-10 w-24 rounded-[9px]" />
+          </div>
+        </div>
+
+        {/* VIDEO INFORMATION */}
+        <section className={`mb-5.5 overflow-hidden rounded-[14px] border shadow-[0_5px_20px_rgba(15,23,42,0.035)] ${skeletonPanel}`}>
+          <SkeletonSectionHeader darkMode={darkMode} wide />
+          <div className="p-6.25 max-[600px]:p-4">
+            <div className="mb-5 grid grid-cols-3 gap-5 max-[900px]:grid-cols-2 max-[600px]:grid-cols-1">
+              {Array.from({ length: 12 }).map((_, index) => (
+                <SkeletonField darkMode={darkMode} key={`info-${index}`} wide={index % 3 === 0} />
+              ))}
+            </div>
+
+            <div className="mt-5 grid grid-cols-4 gap-5 max-[1100px]:grid-cols-2 max-[600px]:grid-cols-1">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <SkeletonField darkMode={darkMode} key={`social-${index}`} />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* PRODUCT CONTENT */}
+        <section className={`mt-5 overflow-hidden rounded-[14px] border shadow-[0_5px_20px_rgba(15,23,42,0.035)] ${skeletonPanel}`}>
+          <SkeletonSectionHeader darkMode={darkMode} />
+          <div className="grid grid-cols-5 gap-5 p-6 max-[1100px]:grid-cols-3 max-[700px]:grid-cols-2 max-[500px]:grid-cols-1 max-[600px]:p-4">
+            {Array.from({ length: 5 }).map((_, index) => (
+              <SkeletonField darkMode={darkMode} key={`content-${index}`} />
+            ))}
+          </div>
+          <div className="px-6 pb-6 max-[600px]:px-4">
+            <Skeleton darkMode={darkMode} className="mb-2 h-3 w-16" />
+            <Skeleton darkMode={darkMode} className="h-24 w-full rounded-[9px]" />
+          </div>
+        </section>
+
+        {/* VIDEO / TRANSLATION / THUMBNAIL FILES */}
+        <section className={`mb-5.5 mt-5 overflow-hidden rounded-[14px] border shadow-[0_5px_20px_rgba(15,23,42,0.035)] ${skeletonPanel}`}>
+          <SkeletonSectionHeader darkMode={darkMode} wide />
+          <div className="grid grid-cols-1 items-stretch gap-5 p-6 md:grid-cols-2 xl:grid-cols-3 max-[600px]:p-4">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <div
+                key={`file-${index}`}
+                className={`flex h-105 min-w-0 flex-col overflow-hidden rounded-xl border ${skeletonPanel}`}
+              >
+                <div className={`flex h-11 shrink-0 items-center justify-between border-b px-4 ${darkMode ? "border-[#4A443B]" : "border-[#E6DCC6]"}`}>
+                  <Skeleton darkMode={darkMode} className="h-3.5 w-24" />
+                  <Skeleton darkMode={darkMode} className="h-3 w-3 rounded-full" />
+                </div>
+                <div className={`flex min-h-0 flex-1 flex-col gap-3 p-3 ${darkMode ? "bg-[#171614]" : "bg-[#F8F7F3]"}`}>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Skeleton darkMode={darkMode} className="h-9 rounded-lg" />
+                    <Skeleton darkMode={darkMode} className="h-9 rounded-lg" />
+                  </div>
+                  <div className={`flex min-h-0 flex-1 flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed p-5 ${darkMode ? "border-[#4A443B] bg-[#26231F]" : "border-[#E6DCC6] bg-white"}`}>
+                    <Skeleton darkMode={darkMode} className="h-14 w-14 rounded-2xl" />
+                    <Skeleton darkMode={darkMode} className="h-3.5 w-36 max-w-full" />
+                    <Skeleton darkMode={darkMode} className="h-3 w-24 max-w-full" />
+                    <Skeleton darkMode={darkMode} className="h-9 w-28 rounded-lg" />
+                  </div>
+                  <Skeleton darkMode={darkMode} className="h-3 w-2/3" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Keep the loading surface calm and consistent with the form palette. */}
+        <div className="flex items-center justify-center gap-3 py-2">
+          <span className={`h-4 w-4 animate-spin rounded-full border-2 border-t-transparent ${darkMode ? "border-[#F7B83E]" : "border-[#C77A00]"}`} />
+          <span className={`text-xs font-medium ${darkMode ? "text-[#B8B0A0]" : "text-[#766F63]"}`}>
+            جاري تحميل بيانات الفيديو...
+          </span>
         </div>
       </main>
     );
@@ -1037,11 +1174,13 @@ export default function EditVideoPage() {
                           </option>
                         )}
 
-                      {events.map((event) => (
-                          <option key={event.Code} value={String(event.Code)}>
-                            {event.DescA}
-                          </option>
-                        ))}
+                      {events
+                      .filter((entry) => entry.IsRepeated === true)
+                      .map((entry) => (
+                        <option key={entry.Code} value={entry.Code}>
+                          {entry.DescA}
+                        </option>
+                      ))}
                     </select>
                   </SelectWrapper>
                 ) : (
@@ -1128,6 +1267,7 @@ export default function EditVideoPage() {
 
                                   const result = await addEvent({
                                     DescA: value,
+                                    isRepeated: false
                                   }).unwrap();
 
                                   const newCode =
@@ -1787,66 +1927,41 @@ export default function EditVideoPage() {
         </div>
       </section>
 
-      <section
-        className={`
-          relative mt-8 flex flex-col gap-4
-          overflow-hidden rounded-3xl border
-          p-5 shadow-sm transition duration-300
-          hover:-translate-y-1 hover:shadow-lg
-          sm:flex-row sm:items-center
-          sm:justify-between sm:p-6
-          ${
-            darkMode
-              ? "border-[#4A443B] bg-[#2E2A25] shadow-none hover:shadow-black/40"
-              : "border-[#E6DCC6] bg-[linear-gradient(135deg,#FFF6E0_0%,#FFFDF8_100%)] hover:shadow-[#B86E00]/5"
-          }
-        `}
-      >
-        {/* Decorative Background */}
-        <div
-          className={`
-            pointer-events-none absolute
-            -bottom-12 -left-10
-            h-40 w-40 rounded-full blur-2xl
-            ${
-              darkMode
-                ? "bg-[#F7B83E]/6"
-                : "bg-[#E8890C]/10"
-            }
-          `}
-        />
+            {/* =====================================================
+          MOTIVATIONAL PHRASE SECTION
+      ===================================================== */}
+      <section className={` group relative mt-8 overflow-hidden rounded-3xl border px-6 py-9 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:px-10 sm:py-12 ${ darkMode ? "border-[#66502D] bg-[linear-gradient(135deg,#29251F_0%,#383025_50%,#30271D_100%)] hover:shadow-[#000000]/30" : "border-[#EAD8AE] bg-[linear-gradient(135deg,#FFF1D1_0%,#FFF9EA_48%,#F6E7C8_100%)] hover:shadow-[#B86E00]/10" } `} >
+        {/* Decorative glow */}
+        <div className={`pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full blur-3xl ${ darkMode ? "bg-[#F7B83E]/10" : "bg-[#F7B83E]/20" }`} />
 
-        {/* Quote Content */}
-        <div className="relative z-10 flex items-center gap-3">
-          <div>
-            <span
-              className={`
-                mb-5 grid h-10 w-10
-                place-items-center rounded-xl shadow-sm
-                ${
-                  darkMode
-                    ? "bg-[#E8890C]/15 text-[#F7B83E]"
-                    : "bg-white/80 text-[#E8890C]"
-                }
-              `}
-            >
-              <Quote size={20} />
-            </span>
+        <div className={`pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full blur-3xl ${ darkMode ? "bg-[#E8890C]/10" : "bg-[#E8890C]/15" }`} />
 
-            <blockquote
-              className={`
-                mt-2 text-base font-extrabold
-                leading-7 sm:text-lg
-                ${textHeading}
-              `}
-              aria-live="polite"
-            >
-              {isPhraseLoading
-                ? "جاري تحميل رسالتك التحفيزية..."
-                : motivationalPhrase ||
-                  "«ما نحفظه اليوم، يصبح نورًا يهتدي به الغد»"}
-            </blockquote>
+        {/* Decorative circles */}
+        <div className={`pointer-events-none absolute -left-10 top-1/2 h-36 w-36 -translate-y-1/2 rounded-full border ${ darkMode ? "border-[#F7B83E]/10" : "border-[#C77A00]/10" }`} />
+
+        <div className={`pointer-events-none absolute -right-10 top-1/2 h-36 w-36 -translate-y-1/2 rounded-full border ${ darkMode ? "border-[#F7B83E]/10" : "border-[#C77A00]/10" }`} />
+
+        {/* Quote content */}
+        <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center">
+
+          {/* Opening quotation mark */}
+          <span className={`select-none text-6xl font-serif font-black leading-[0.65] ${ darkMode ? "text-[#F7B83E]/50" : "text-[#C77A00]/35" }`} aria-hidden="true" > “ </span>
+
+          {/* Phrase */}
+          <blockquote className={` my-5 max-w-3xl text-center text-lg font-extrabold leading-loose sm:text-xl lg:text-2xl ${ darkMode ? "text-[#FAF6EC]" : "text-[#403526]" } `} aria-live="polite" >
+            {isPhraseLoading ? "جاري تحميل رسالتك التحفيزية..." : motivationalPhrase || "ما نحفظه اليوم، يصبح نورًا يهتدي به الغد"}
+          </blockquote>
+
+          {/* Closing quotation mark */}
+          <span className={`select-none text-6xl font-serif font-black leading-[0.65] ${ darkMode ? "text-[#F7B83E]/50" : "text-[#C77A00]/35" }`} aria-hidden="true" > ” </span>
+
+          {/* Bottom decorative line */}
+          <div className="mt-7 flex items-center gap-3">
+            <span className={`h-px w-12 ${ darkMode ? "bg-[#F7B83E]/40" : "bg-[#C77A00]/30" }`} />
+            <span className={`h-2 w-2 rotate-45 ${ darkMode ? "bg-[#F7B83E]" : "bg-[#C77A00]" }`} />
+            <span className={`h-px w-12 ${ darkMode ? "bg-[#F7B83E]/40" : "bg-[#C77A00]/30" }`} />
           </div>
+          
         </div>
       </section>
 
