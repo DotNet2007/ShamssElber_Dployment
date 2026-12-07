@@ -46,6 +46,7 @@ export interface DropdownItem {
 export interface DropdownPayload {
 
   DescA: string;
+  isRepeated?: boolean;
 
 
 }

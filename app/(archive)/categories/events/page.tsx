@@ -83,7 +83,7 @@ export default function EventsAdminPage() {
 
   async function createItem(data: DropdownPayload): Promise<void> {
     try {
-      await addEvent({ DescA: data.DescA }).unwrap();
+      await addEvent({ DescA: data.DescA, isRepeated: true }).unwrap();
       await refetchEvents();
     } catch (error) {
       throw new Error( getErrorMessage(error, "فشل إضافة الحدث. حاول مرة أخرى.") );
