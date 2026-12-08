@@ -39,7 +39,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 
-import { formatFileSize } from "@/app/helpers/videoHelper";
+import { countWords, formatFileSize } from "@/app/helpers/videoHelper";
 import { getArabicDayName } from "@/app/helpers/getArabicDayName";
 import { toast } from "sonner";
 import { getApiErrorMessage } from "@/app/helpers/edit-video/editVideo.helpers";
@@ -632,7 +632,7 @@ export default function EditVideoPage() {
                   "
                 >
                   <Share2 size={16} />
-                  {isSubmitting ? "جاري الأرشفه..." : "أرشفه"}
+                  {isSubmitting ? "جاري الأرشفة..." : "أرشفة"}
                 </button>
               )}
             
@@ -724,7 +724,7 @@ export default function EditVideoPage() {
             {!isViewer && video.RecordStatus === "DRAFT" && (
               <span
                 className={` inline-flex items-center rounded-full border border-amber-200 px-3 py-1 text-[11px] font-semibold text-amber-700 ${darkMode ? "bg-[#26231F]" : "bg-amber-50"}`} >
-                غير مؤرشفه
+                غير مؤرشفة
               </span>
             )}
           </div>
@@ -1545,13 +1545,16 @@ export default function EditVideoPage() {
 
         <div className="p-6 max-[600px]:p-4">
           <div className="grid grid-cols-5 gap-5 max-[1100px]:grid-cols-3 max-[700px]:grid-cols-2 max-[500px]:grid-cols-1">
-            
+
             <FormGroup label="المحتوى 1">
               <InputWrapper icon={<Package size={16} />}>
                 <input
                   type="text"
                   value={content1}
-                  onChange={(e) => setContent1(e.target.value)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    if (countWords(value) <= 2) setContent1(value);
+                  }}
                   placeholder="المحتوى 1"
                   className={inputClass}
                   disabled={isLocked}
@@ -1564,9 +1567,12 @@ export default function EditVideoPage() {
                 <input
                   type="text"
                   value={content2}
-                  onChange={(e) => setContent2(e.target.value)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    if (countWords(value) <= 2) setContent2(value);
+                  }}
                   placeholder="المحتوى 2"
-                  className={inputClass} 
+                  className={inputClass}
                   disabled={isLocked}
                 />
               </InputWrapper>
@@ -1577,7 +1583,10 @@ export default function EditVideoPage() {
                 <input
                   type="text"
                   value={content3}
-                  onChange={(e) => setContent3(e.target.value)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    if (countWords(value) <= 2) setContent3(value);
+                  }}
                   placeholder="المحتوى 3"
                   className={inputClass}
                   disabled={isLocked}
@@ -1590,7 +1599,10 @@ export default function EditVideoPage() {
                 <input
                   type="text"
                   value={content4}
-                  onChange={(e) => setContent4(e.target.value)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    if (countWords(value) <= 2) setContent4(value);
+                  }}
                   placeholder="المحتوى 4"
                   className={inputClass}
                   disabled={isLocked}
@@ -1603,14 +1615,17 @@ export default function EditVideoPage() {
                 <input
                   type="text"
                   value={content5}
-                  onChange={(e) => setContent5(e.target.value)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    if (countWords(value) <= 2) setContent5(value);
+                  }}
                   placeholder="شخصية محورية"
                   className={inputClass}
                   disabled={isLocked}
                 />
               </InputWrapper>
             </FormGroup>
-          
+
           </div>
         </div>
 
@@ -1630,7 +1645,11 @@ export default function EditVideoPage() {
                   : "border-[#E6DCC6] bg-white text-[#363636] placeholder:text-[#A39A8B] focus:border-[#F7B83E]"
               } disabled:cursor-not-allowed disabled:opacity-60`}
             />
-            <div className={`mt-1 text-left text-[11px] ${darkMode ? "text-[#B8B0A0]" : "text-[#8F887A]"}`}>
+            <div
+              className={`mt-1 text-left text-[11px] ${
+                darkMode ? "text-[#B8B0A0]" : "text-[#8F887A]"
+              }`}
+            >
               {remarks.length}/1000
             </div>
           </FormGroup>
@@ -1927,9 +1946,7 @@ export default function EditVideoPage() {
         </div>
       </section>
 
-            {/* =====================================================
-          MOTIVATIONAL PHRASE SECTION
-      ===================================================== */}
+      {/* Motivational phrase */}
       <section className={` group relative mt-8 overflow-hidden rounded-3xl border px-6 py-9 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:px-10 sm:py-12 ${ darkMode ? "border-[#66502D] bg-[linear-gradient(135deg,#29251F_0%,#383025_50%,#30271D_100%)] hover:shadow-[#000000]/30" : "border-[#EAD8AE] bg-[linear-gradient(135deg,#FFF1D1_0%,#FFF9EA_48%,#F6E7C8_100%)] hover:shadow-[#B86E00]/10" } `} >
         {/* Decorative glow */}
         <div className={`pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full blur-3xl ${ darkMode ? "bg-[#F7B83E]/10" : "bg-[#F7B83E]/20" }`} />
@@ -1945,18 +1962,18 @@ export default function EditVideoPage() {
         <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center">
 
           {/* Opening quotation mark */}
-          <span className={`select-none text-6xl font-serif font-black leading-[0.65] ${ darkMode ? "text-[#F7B83E]/50" : "text-[#C77A00]/35" }`} aria-hidden="true" > “ </span>
+          {/* <span className={`select-none text-6xl font-serif font-black leading-[0.65] ${ darkMode ? "text-[#F7B83E]/50" : "text-[#C77A00]/35" }`} aria-hidden="true" > “ </span> */}
 
           {/* Phrase */}
-          <blockquote className={` my-5 max-w-3xl text-center text-lg font-extrabold leading-loose sm:text-xl lg:text-2xl ${ darkMode ? "text-[#FAF6EC]" : "text-[#403526]" } `} aria-live="polite" >
+          <blockquote className={` my-0 max-w-3xl text-center text-lg font-extrabold leading-loose sm:text-xl lg:text-2xl ${ darkMode ? "text-[#FAF6EC]" : "text-[#403526]" } `} aria-live="polite" >
             {isPhraseLoading ? "جاري تحميل رسالتك التحفيزية..." : motivationalPhrase || "ما نحفظه اليوم، يصبح نورًا يهتدي به الغد"}
           </blockquote>
 
           {/* Closing quotation mark */}
-          <span className={`select-none text-6xl font-serif font-black leading-[0.65] ${ darkMode ? "text-[#F7B83E]/50" : "text-[#C77A00]/35" }`} aria-hidden="true" > ” </span>
+          {/* <span className={`select-none text-6xl font-serif font-black leading-[0.65] ${ darkMode ? "text-[#F7B83E]/50" : "text-[#C77A00]/35" }`} aria-hidden="true" > ” </span> */}
 
           {/* Bottom decorative line */}
-          <div className="mt-7 flex items-center gap-3">
+          <div className="mt-5 flex items-center gap-3">
             <span className={`h-px w-12 ${ darkMode ? "bg-[#F7B83E]/40" : "bg-[#C77A00]/30" }`} />
             <span className={`h-2 w-2 rotate-45 ${ darkMode ? "bg-[#F7B83E]" : "bg-[#C77A00]" }`} />
             <span className={`h-px w-12 ${ darkMode ? "bg-[#F7B83E]/40" : "bg-[#C77A00]/30" }`} />

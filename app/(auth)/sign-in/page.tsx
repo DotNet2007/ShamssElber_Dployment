@@ -1133,17 +1133,17 @@ export default function SignInPage() {
             ذاكرة المعرفة...
             <br />
           </h2>
-          <div className={`mt-4 max-w-md space-y-4 text-[16px] font-semibold leading-8 `} >
+          <div className={`mt-4 max-w-130 space-y-4 text-[16px] font-semibold leading-8 `} >
             <p>
-              بين يديك كنوز حية أودعها روح الله في قلوب آباء ومكرسين، جيلًا بعد جيل，
-              وملأهم بالحكمة والفهم والمعرفة وكل صنعة لاختراع مخترعات...
+             بين يديك كنوز حية أودعها روح الله في قلوب آباء ومكرسين، جيلًا بعد جيل ،
+               وملأهم بالحكمة والفهم والمعرفة وكل صنعة لاختراع مخترعات
             </p>
 
             <p>
               نحن نمنحك الخريطة، فابدأ رحلة البحث.
               <br />
               وتذكّر
-              <span className="font-semibold text-[#C77A00]">
+              <span className="font-bold text-[#2B2B2B] text-[20px]">
                 «الأرشيف ليس مجرد ماضٍ نحتفظ به، بل هو وقود لإبداعات جديدة».
               </span>
             </p>

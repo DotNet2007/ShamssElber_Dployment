@@ -13,7 +13,8 @@ import {
   ArrowLeft,
   Compass,
   Archive,
-  Cog,
+  // Cog,
+  Settings,
 } from "lucide-react";
 
 import { useAuth } from "@/app/context/AuthContext";
@@ -66,7 +67,7 @@ const archiveSections = [
     title:  "أرشيف ُمكرسي شمس البر",
     eyebrow: "الأشخاص والخدمة",
     description:
-      "تعرف على بيانات وملفات المكرسين، واجمع ما يرتبط بمسيرتهم وخدمتهم في مكان واحد.",
+      "تعرف على رحلة نمو المكرسين من بداية التكريس , فأنت تحتاج الى خارطة طريق فى مسيرة تكريسك",
     href: "/deacons",
     icon: Users,
     iconTone: "bg-[#FFF6E0] text-[#C77A00] dark:bg-[#F7B83E]/10 dark:text-[#F7B83E]",
@@ -143,15 +144,27 @@ export default function DashboardPage() {
           <div className={`pointer-events-none absolute -bottom-28 right-[35%] h-64 w-64 rounded-full blur-3xl ${ darkMode ? "bg-[#E8890C]/10" : "bg-[#F7B83E]/20" }`} />
 
           {/* Decorative Gears */}
-          <div className={`pointer-events-none absolute -bottom-12 left-[5%] hidden md:block ${ darkMode ? "text-[#F7B83E]/15" : "text-[#C77A00]/15" }`} aria-hidden="true" >
+          {/* <div className={`pointer-events-none absolute -bottom-12 left-[5%] hidden md:block ${ darkMode ? "text-[#F7B83E]/15" : "text-[#C77A00]/15" }`} aria-hidden="true" >
             <Cog size={155} strokeWidth={0.8} className="animate-[spin_35s_linear_infinite]" />
             <Cog size={85} strokeWidth={1} className="absolute -right-12 -top-14 animate-[spin_24s_linear_infinite_reverse]" />
+          </div> */}
+
+          {/* Decorative Interlocking Gears */}
+          <div className={`pointer-events-none absolute -bottom-12 left-[4%] hidden md:block ${ darkMode ? "text-[#F7B83E]/15" : "text-[#C77A00]/15" }`} aria-hidden="true" >
+            {/* Large gear */}
+            <Settings size={155} strokeWidth={0.8} className="animate-[spin_25s_linear_infinite]" />
+
+            {/* Medium gear */}
+            <Settings size={105} strokeWidth={0.9} className="absolute left-25 -top-15.5 animate-[spin_25s_linear_infinite_reverse]" />
+
+            {/* Small gear */}
+            <Settings size={72} strokeWidth={1} className="absolute left-35 top-7.5 animate-[spin_25s_linear_infinite]" />
           </div>
 
           {/* Small decorative circle */}
-          <div className={`pointer-events-none absolute left-8 top-8 hidden h-28 w-28 rounded-full border sm:block ${ darkMode ? "border-white/10" : "border-[#C77A00]/10" }`} />
+          {/* <div className={`pointer-events-none absolute left-8 top-8 hidden h-28 w-28 rounded-full border sm:block ${ darkMode ? "border-white/10" : "border-[#C77A00]/10" }`} />
 
-          <div className={`pointer-events-none absolute left-14 top-14 hidden h-16 w-16 rounded-full border sm:block ${ darkMode ? "border-white/10" : "border-[#C77A00]/10" }`} />
+          <div className={`pointer-events-none absolute left-14 top-14 hidden h-16 w-16 rounded-full border sm:block ${ darkMode ? "border-white/10" : "border-[#C77A00]/10" }`} /> */}
 
           {/* Hero Content */}
           <div className="relative z-10 max-w-3xl animate-[fadeUp_.7s_ease-out_both]">
@@ -163,7 +176,7 @@ export default function DashboardPage() {
                   darkMode ? "text-[#F7B83E]" : "text-[#A96B08]"
                 }`}
               >
-                هنا تحفظ الحكايات وتبقى الذكريات
+                هنا تُحفظ الكنوز وتُسَجَل الإبداعات   
               </span>
             </h1>
 
@@ -172,15 +185,14 @@ export default function DashboardPage() {
                 darkMode ? "text-[#E6E0D3]/75" : "text-[#5E5A52]"
               }`}
             >
-              كل مادة أرشيفية تحمل قصة، وكل قصة تستحق أن تبقى حاضرة. ابدأ
-              رحلتك في استكشاف محتوى المركز من مكان واحد.
+              كل محتوى هنا هو نِتاج صلوات اّباء ومكرسين , فارفع قلبك واطلب روح الله بخشوع وكن شريك فى ابداعات جديدة   
             </p>
 
             <Link
               href="#archive-sections"
               className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#F7B83E] px-4 py-2.5 text-xs font-bold text-[#2B2B2B] shadow-lg shadow-black/10 transition duration-300 hover:-translate-y-1 hover:bg-[#F0A81F]"
             >
-              استكشف الأرشيف
+              ابدأ الأن
               <ArrowLeft size={17} />
             </Link>
           </div>
@@ -299,18 +311,18 @@ export default function DashboardPage() {
           <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center">
 
             {/* Opening quotation mark */}
-            <span className={`select-none text-6xl font-serif font-black leading-[0.65] ${ darkMode ? "text-[#F7B83E]/50" : "text-[#C77A00]/35" }`} aria-hidden="true" > “ </span>
+            {/* <span className={`select-none text-6xl font-serif font-black leading-[0.65] ${ darkMode ? "text-[#F7B83E]/50" : "text-[#C77A00]/35" }`} aria-hidden="true" > “ </span> */}
 
             {/* Phrase */}
-            <blockquote className={` my-5 max-w-3xl text-center text-lg font-extrabold leading-loose sm:text-xl lg:text-2xl ${ darkMode ? "text-[#FAF6EC]" : "text-[#403526]" } `} aria-live="polite" >
+            <blockquote className={` my-0 max-w-3xl text-center text-lg font-extrabold leading-loose sm:text-xl lg:text-2xl ${ darkMode ? "text-[#FAF6EC]" : "text-[#403526]" } `} aria-live="polite" >
               {isPhraseLoading ? "جاري تحميل رسالتك التحفيزية..." : motivationalPhrase || "ما نحفظه اليوم، يصبح نورًا يهتدي به الغد"}
             </blockquote>
 
             {/* Closing quotation mark */}
-            <span className={`select-none text-6xl font-serif font-black leading-[0.65] ${ darkMode ? "text-[#F7B83E]/50" : "text-[#C77A00]/35" }`} aria-hidden="true" > ” </span>
+            {/* <span className={`select-none text-6xl font-serif font-black leading-[0.65] ${ darkMode ? "text-[#F7B83E]/50" : "text-[#C77A00]/35" }`} aria-hidden="true" > ” </span> */}
 
             {/* Bottom decorative line */}
-            <div className="mt-7 flex items-center gap-3">
+            <div className="mt-5 flex items-center gap-3">
               <span className={`h-px w-12 ${ darkMode ? "bg-[#F7B83E]/40" : "bg-[#C77A00]/30" }`} />
               <span className={`h-2 w-2 rotate-45 ${ darkMode ? "bg-[#F7B83E]" : "bg-[#C77A00]" }`} />
               <span className={`h-px w-12 ${ darkMode ? "bg-[#F7B83E]/40" : "bg-[#C77A00]/30" }`} />

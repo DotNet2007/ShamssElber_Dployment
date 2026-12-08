@@ -377,14 +377,20 @@ export function useAddAudio() {
     }
 
     case "speaker": {
-        result = await addSpeaker({ DescA: value }).unwrap();
-        await refetchSpeakers();
+      result = await addSpeaker({ DescA: value }).unwrap();
+      await refetchSpeakers();
 
-        const code = result?.Code ?? result?.data?.Code;
-        if (code != null) {
-          setSelectedSpeakerCode(Number(code));
-        }
-        break;
+      const code = result?.Code ?? result?.data?.Code;
+
+      if (code != null) {
+        setSelectedSpeakerCode((prev) => {
+          if (prev.includes(Number(code))) return prev;
+
+          return [...prev, Number(code)];
+        });
+      }
+
+      break;
     }
 
     case "channel": {
@@ -430,6 +436,13 @@ export function useAddAudio() {
   const [production2, setProduction2] = useState("");
   const [productionLine, setProductionLine] = useState("");
 
+  const isLiturgiesServices = productEntitiesOne.some(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (entry: any) =>
+      String(entry.Code) === String(production1) &&
+      entry.DescA?.trim() === "ليتورجيات وخدمات"
+  );
+
   // ==================================================
   // SECTOR
   // ==================================================
@@ -455,9 +468,7 @@ export function useAddAudio() {
   // ==================================================
 
   const [hymnName, setHymnName] = useState("");
-  // const [selectedSpeakers, setSelectedSpeakers] = useState<number[]>([]);
-  const [selectedSpeakerCode, setSelectedSpeakerCode] = useState<number | null>(null);
-  const [manualSpeakers, setManualSpeakers] = useState<string[]>([]);
+  const [selectedSpeakerCode, setSelectedSpeakerCode] = useState<number[]>([]);
   const [channelName, setChannelName] = useState("");
 
   // ==================================================
@@ -652,8 +663,7 @@ export function useAddAudio() {
     setShowEventSuggestions(false);
 
     setHymnName("");
-    setManualSpeakers([]);
-    setSelectedSpeakerCode(null);
+    setSelectedSpeakerCode([]);
     setChannelName("");
 
     setIsRepeated(false);
@@ -724,6 +734,11 @@ export function useAddAudio() {
       return;
     }
 
+    if (isLiturgiesServices && !production2) {
+      toast.error("يجب اختيار جهة الانتاج");
+      return;
+    }
+
     const formData = new FormData();
 
     formData.append("date", date || "");
@@ -744,9 +759,7 @@ export function useAddAudio() {
     formData.append("productionLine", productionLine || "");
 
     formData.append("hymnName", hymnName || "");
-    formData.append("speakerCode", selectedSpeakerCode?.toString() ?? "");
-
-    formData.append("manualSpeakers", JSON.stringify(manualSpeakers));
+    formData.append("speakerCodes", JSON.stringify(selectedSpeakerCode));
 
     formData.append("isRepeated", String(isRepeated));
     formData.append("repeatType", repeatType || "");
@@ -994,6 +1007,8 @@ export function useAddAudio() {
     productionLine,
     setProductionLine,
 
+    isLiturgiesServices,
+
     // Sector 
     sector,
     setSector,
@@ -1014,8 +1029,7 @@ export function useAddAudio() {
     setHymnName,
     selectedSpeakerCode,
     setSelectedSpeakerCode,
-    manualSpeakers,
-    setManualSpeakers,
+
     channelName,
     setChannelName,
 
