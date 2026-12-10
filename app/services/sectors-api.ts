@@ -465,6 +465,40 @@ export const videosDropdownAPI = createApi({
       }),
     }),
 
+
+
+    // =====================================================
+    // SERMONS
+    // =====================================================
+
+    getSermons: builder.query<any[], void>({
+      query: () => "/api/dropdown/sermons",
+    }),
+
+    addSermon: builder.mutation<any, { DescA: string; SermonDate?: string | null }>({
+      query: (body) => ({
+        url: "/api/dropdown/admin/sermons",
+        method: "POST",
+        body,
+      }),
+    }),
+
+    updateSermon: builder.mutation<any, { code: number; DescA: string; SermonDate?: string | null }>({
+      query: ({ code, ...body }) => ({
+        url: `/api/dropdown/admin/sermons/${code}`,
+        method: "PATCH",
+        body,
+      }),
+    }),
+
+    deleteSermon: builder.mutation<any, number>({
+      query: (code) => ({
+        url: `/api/dropdown/admin/sermons/${code}`,
+        method: "DELETE",
+      }),
+    }),
+
+
   }),
 });
 
@@ -488,6 +522,7 @@ export const {
   useGetChannelsQuery,
   useGetTranslationsQuery,
   useGetContentTypesQuery,
+  useGetSermonsQuery,
 
   // POST
   useAddProductEntityOneMutation,
@@ -505,6 +540,7 @@ export const {
   useAddTranslationMutation,
   useAddChannelMutation,
   useAddContentTypeMutation,
+  useAddSermonMutation,
 
   // UPDATE
   useUpdateProductEntityOneMutation,
@@ -520,6 +556,7 @@ export const {
   useUpdateTranslationMutation,
   useUpdateChannelMutation,
   useUpdateContentTypeMutation,
+  useUpdateSermonMutation,
 
   // DELETE
   useDeleteProductEntityOneMutation,
@@ -536,5 +573,6 @@ export const {
   useDeleteTranslationMutation,
   useDeleteChannelMutation,
   useDeleteContentTypeMutation,
+  useDeleteSermonMutation,
 
 } = videosDropdownAPI;

@@ -7,10 +7,22 @@ import { getCurrentDateTime } from "@/app/helpers/getCurentDate";
 import { toast } from "sonner";
 import { useAuth } from "@/app/context/AuthContext";
 
-import { useGetChannelsQuery, useGetContentTypesQuery, useGetEventsQuery, useGetEventTypesQuery, useGetItemsQuery, useGetItemsSerQuery, useGetItemTypesQuery, useGetProdLinesQuery, useGetProductEntityOneQuery, useGetProductEntityTwoQuery, useGetSectorsQuery, useGetSongsQuery, useGetSpeakersQuery, useGetTranslationsQuery, useAddEventMutation, useUpdateEventMutation, useAddProductEntityOneMutation, useAddProductEntityTwoMutation, useAddSectorMutation, useAddItemTypeMutation, useAddEventTypeMutation, useAddProdLineMutation, useAddSongMutation, useAddSpeakerMutation, useAddItemMutation, useAddItemSerMutation, useAddTranslationMutation, useAddChannelMutation, } from "@/app/services/sectors-api";
-import { useGetAudioByCodeQuery, useUpdateAudioMutation, useSubmitAudioMutation, useDeleteAudioMutation, useAdminUpdateAudioMutation, useLazyGetServerAudioFilesQuery, useUpdateAudioWithProgressMutation, useAdminUpdateAudioWithProgressMutation, unregisterAudioUploadProgress, registerAudioUploadProgress, } from "@/app/services/audios-api";
+import { useGetChannelsQuery, useGetContentTypesQuery, useGetEventsQuery, useGetEventTypesQuery, useGetItemsQuery, useGetItemsSerQuery, useGetItemTypesQuery, useGetProdLinesQuery, useGetProductEntityOneQuery, useGetProductEntityTwoQuery, useGetSectorsQuery, useGetSpeakersQuery, useAddEventMutation, useUpdateEventMutation, useAddProductEntityOneMutation, useAddProductEntityTwoMutation, useAddSectorMutation, useAddItemTypeMutation, useAddEventTypeMutation, useAddProdLineMutation, useAddSpeakerMutation, useAddItemMutation, useAddItemSerMutation, useAddChannelMutation, useGetSermonsQuery, useAddSermonMutation, } from "@/app/services/sectors-api";
+import { useGetAudioByCodeQuery, useUpdateAudioMutation, useSubmitAudioMutation, useDeleteAudioMutation, useAdminUpdateAudioMutation, useLazyGetServerAudioFilesQuery, useUpdateAudioWithProgressMutation, useAdminUpdateAudioWithProgressMutation, unregisterAudioUploadProgress, registerAudioUploadProgress, useCheckAudioDuplicatesMutation, } from "@/app/services/audios-api";
+
 import type { ServerAudioFile } from "@/app/services/audios-api";
-import { toDateTimeLocal, normalizeManualSpeakers, getErrorMessage, } from "../helpers/edit-video/editVideo.helpers";
+import { toDateTimeLocal, getErrorMessage, getApiErrorMessage, } from "../helpers/edit-video/editVideo.helpers";
+import { useLazyGetRandomMotivationalPhraseQuery } from "../services/motivationalPhrases-api";
+
+
+const normalizeSpeakerCodes = (value: unknown): number[] => {
+  if (value == null || value === "") return [];
+  const values = Array.isArray(value) ? value : [value];
+  return values
+    .flatMap((item) => String(item).split(","))
+    .map((item) => Number(item.trim()))
+    .filter((speakerCode) => Number.isInteger(speakerCode) && speakerCode > 0);
+};
 
 
 const isValidAudioFile = (file: File) => {
@@ -42,11 +54,8 @@ export function useEditAudio() {
   const pathname = usePathname();
 
   const code = Number(params?.code);
-
-
+  const [initializedAudioCode, setInitializedAudioCode] = useState<number | null>(null);
   
-
-  // const [isFormInitialized, setIsFormInitialized] = useState(false);
 
   // ==================================================
   // AUDIO
@@ -54,13 +63,16 @@ export function useEditAudio() {
 
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [audioUrl, setAudioUrl] = useState("");
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [previewReload, setPreviewReload] = useState(0);
   const [audioDuration, setAudioDuration] = useState("");
 
   const [isAudioDragging, setIsAudioDragging] = useState(false);
 
   const [existingAudioFileName, setExistingAudioFileName] = useState("");
-
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [existingAudioDisplayedName, setExistingAudioDisplayedName] = useState("");
+  
 
   // Selected server audio filename.
   // Backend currently accepts filename only, not relativePath.
@@ -79,15 +91,9 @@ export function useEditAudio() {
   const [serverTotal, setServerTotal] = useState(0);
   const [serverAudiosError, setServerAudiosError] = useState("");
 
-  const [
-    getServerAudioFiles,
-    { isFetching: isLoadingServerAudios },
-  ] = useLazyGetServerAudioFilesQuery();
+  const [ getServerAudioFiles, { isFetching: isLoadingServerAudios } ] = useLazyGetServerAudioFilesQuery();
 
-  const loadServerAudios = async (
-    page = serverPage,
-    search = serverSearch
-  ) => {
+  const loadServerAudios = async ( page = serverPage, search = serverSearch ) => {
     try {
       setServerAudiosError("");
 
@@ -154,6 +160,7 @@ export function useEditAudio() {
   const [youtubeLink, setYoutubeLink] = useState("");
   const [facebookLink, setFacebookLink] = useState("");
   const [instagramLink, setInstagramLink] = useState("");
+  const [soundcloudLink, setSoundcloudLink] = useState("");
 
   // ==================================================
   // CONTENT
@@ -186,29 +193,35 @@ export function useEditAudio() {
   const [productionLine, setProductionLine] = useState("");
 
   // ==================================================
-  // SECTOR / TRANSLATION
+  // SECTOR
   // ==================================================
 
   const [sector, setSector] = useState("");
-  const [translation, setTranslation] = useState("");
 
   // ==================================================
   // AUTHENTICATION
   // ==================================================
 
-  const {
-    user,
-    isLoading: authLoading,
-    isAuthenticated,
-  } = useAuth();
+  const { user, isLoading: authLoading, isAuthenticated } = useAuth();
 
   const isAdmin = user?.isAdmin === true;
-  const isViewer = user?.isViewer === true;
+  // const isViewer = user?.isViewer === true;
 
-  const currentUserId =
-    user?.id != null && Number.isFinite(Number(user.id))
-      ? Number(user.id)
-      : null;
+  const currentUserId = user?.id != null && Number.isFinite(Number(user.id)) ? Number(user.id) : null;
+
+  // ==================================================
+  // MOTIVATIONAL PHRASE
+  // ==================================================
+
+  const [ getRandomPhrase, { data: phraseResponse, isFetching: isPhraseLoading, error: phraseError, }, ] = useLazyGetRandomMotivationalPhraseQuery();
+
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      void getRandomPhrase();
+    }
+  }, [authLoading, isAuthenticated, getRandomPhrase]);
+
+  const motivationalPhrase = phraseResponse?.data?.Phrase;
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -228,20 +241,19 @@ export function useEditAudio() {
   const { data: productEntitiesOne = [], isLoading: productEntitiesOneIsLoading, refetch: refetchProductEntitiesOne } = useGetProductEntityOneQuery();
   const { data: productEntitiesTwo = [], isLoading: productEntitiesTwoIsLoading, refetch: refetchProductEntitiesTwo } = useGetProductEntityTwoQuery();
 
-  const { data: songs = [], isLoading: songsIsLoading, refetch: refetchSongs } = useGetSongsQuery();
-  const { data: speakers = [], isLoading: speakersIsLoading, refetch: refetchSpeakers } = useGetSpeakersQuery();
-  const {
-    data: events = [],
-    isLoading: eventsIsLoading,
-    isFetching: eventsIsFetching,
-    refetch: refetchEvents,
-  } = useGetEventsQuery();
+  const isLiturgiesServices = productEntitiesOne.some(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (entry: any) =>
+      String(entry.Code) === String(production1) &&
+      entry.DescA?.trim() === "ليتورجيات وخدمات"
+  );
 
+  const { data: sermons = [], isLoading: sermonsIsLoading, refetch: refetchSermons } = useGetSermonsQuery();
+  const { data: speakers = [], isLoading: speakersIsLoading, refetch: refetchSpeakers } = useGetSpeakersQuery();
+  const { data: events = [], isLoading: eventsIsLoading, isFetching: eventsIsFetching, refetch: refetchEvents } = useGetEventsQuery();
   const { data: items = [], isLoading: itemsIsLoading, refetch: refetchItems } = useGetItemsQuery();
   const { data: itemsSer = [], isLoading: itemsSerIsLoading, refetch: refetchItemsSer } = useGetItemsSerQuery();
   const { data: channels = [], isLoading: channelsIsLoading, refetch: refetchChannels } = useGetChannelsQuery();
-  const { data: translations = [], isLoading: translationsIsLoading, refetch: refetchTranslations } = useGetTranslationsQuery();
-
   const { data: contentTypes = [], isLoading: contentTypesIsLoading } = useGetContentTypesQuery(undefined, { skip: !isAdmin });
 
   const [addProductEntityOne] = useAddProductEntityOneMutation();
@@ -250,11 +262,10 @@ export function useEditAudio() {
   const [addItemType] = useAddItemTypeMutation();
   const [addEventType] = useAddEventTypeMutation();
   const [addProdLine] = useAddProdLineMutation();
-  const [addSong] = useAddSongMutation();
+  const [addSermon] = useAddSermonMutation();
   const [addSpeaker] = useAddSpeakerMutation();
   const [addItem] = useAddItemMutation();
   const [addItemSer] = useAddItemSerMutation();
-  const [addTranslation] = useAddTranslationMutation();
   const [addChannel] = useAddChannelMutation();
 
 
@@ -262,36 +273,14 @@ export function useEditAudio() {
   // AUDIO API
   // ==================================================
 
-  const {
-    data: audioResponse,
-    isLoading: isAudioLoading,
-    isError: isAudioError,
-    error: audioError,
-  } = useGetAudioByCodeQuery(code, {
-    skip:
-      !Number.isFinite(code) ||
-      authLoading ||
-      !isAuthenticated,
-  });
-
-  const [updateAudio, { isLoading: isSaving }] =
-    useUpdateAudioMutation();
-
+  const { data: audioResponse, isLoading: isAudioLoading, isError: isAudioError, error: audioError } = useGetAudioByCodeQuery(code, { skip: !Number.isFinite(code) || authLoading || !isAuthenticated, });
+  const [updateAudio, { isLoading: isSaving }] = useUpdateAudioMutation();
   const [adminUpdateAudio] = useAdminUpdateAudioMutation();
+  const [submitAudio, { isLoading: isSubmitting }] = useSubmitAudioMutation();
+  const [deleteAudio, { isLoading: isDeleting }] = useDeleteAudioMutation();
 
-  const [submitAudio, { isLoading: isSubmitting }] =
-    useSubmitAudioMutation();
-
-  const [deleteAudio, { isLoading: isDeleting }] =
-    useDeleteAudioMutation();
-
-  // const [downloadAudio, { isLoading: isDownloading }] = useDownloadAudioMutation();
-
-  const [addEvent, { isLoading: isAddingEvent }] =
-    useAddEventMutation();
-
-  const [updateEvent, { isLoading: isUpdatingEvent }] =
-    useUpdateEventMutation();
+  const [addEvent, { isLoading: isAddingEvent }] = useAddEventMutation();
+  const [updateEvent, { isLoading: isUpdatingEvent }] = useUpdateEventMutation();
 
   const audio = audioResponse?.data;
 
@@ -300,10 +289,10 @@ export function useEditAudio() {
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadPhase, setUploadPhase] = useState<UploadPhase>("idle");
 
-  const [updateAudioWithProgress, { isLoading: isRegularSavingUpdate }] =
-    useUpdateAudioWithProgressMutation();
-  const [adminUpdateAudioWithProgress, { isLoading: isAdminSavingUpdate }] =
-    useAdminUpdateAudioWithProgressMutation();
+  const [updateAudioWithProgress, { isLoading: isRegularSavingUpdate }] = useUpdateAudioWithProgressMutation();
+  const [adminUpdateAudioWithProgress, { isLoading: isAdminSavingUpdate }] = useAdminUpdateAudioWithProgressMutation();
+
+  const [checkVideoDuplicates, { isLoading: isCheckingDuplicates }] = useCheckAudioDuplicatesMutation();
 
   // Keep the save state accurate for both admin and regular update requests.
   const isSavingUpdate = isRegularSavingUpdate || isAdminSavingUpdate;
@@ -312,15 +301,11 @@ export function useEditAudio() {
   // PERMISSIONS / LOCK STATE
   // ==================================================
 
-  const isSubmitted =
-    String(audio?.RecordStatus ?? "").toUpperCase() === "SUBMITTED";
+  const isSubmitted = String(audio?.RecordStatus ?? "").toUpperCase() === "SUBMITTED";
+  const isOwner = currentUserId !== null && Number(audio?.Emp_Code) === currentUserId;
 
-  const isOwner =
-    currentUserId !== null &&
-    Number(audio?.Emp_Code) === currentUserId;
-
-  const canEdit = !isViewer && (isAdmin || (!isSubmitted && isOwner));
-  const canDelete = !isViewer && (isAdmin || (!isSubmitted && isOwner));
+  const canEdit = isAdmin || (!isSubmitted && isOwner);
+  const canDelete = isAdmin || (!isSubmitted && isOwner);
   const isLocked = !canEdit;
 
   // ==================================================
@@ -340,14 +325,10 @@ export function useEditAudio() {
   const [eventName, setEventName] = useState("");
   const [eventNameText, setEventNameText] = useState("");
   const [originalEventNameText, setOriginalEventNameText] = useState("");
+  const [ eventTextInitializedForCode, setEventTextInitializedForCode ] = useState<number | null>(null);
+  const [showEventSuggestions, setShowEventSuggestions] = useState(false);
 
-  const [
-    eventTextInitializedForCode,
-    setEventTextInitializedForCode,
-  ] = useState<number | null>(null);
-
-  const [showEventSuggestions, setShowEventSuggestions] =
-    useState(false);
+  const [isRepeated, setIsRepeated] = useState(false);
 
   const filteredEvents = events.filter((event) =>
     String(event.DescA ?? "")
@@ -356,23 +337,40 @@ export function useEditAudio() {
   );
 
   // ==================================================
-  // HYMN / SPEAKER / CHANNEL
+  // SPEAKER / CHANNEL
   // ==================================================
-
-  const [hymnName, setHymnName] = useState("");
-  // const [speakerName, setSpeakerName] = useState("");
-
-  const [selectedSpeakerCode, setSelectedSpeakerCode] = useState<number | null>(null);
-  const [manualSpeakers, setManualSpeakers] = useState<string[]>([]);
-
+  const [selectedSpeakerCode, setSelectedSpeakerCode] = useState<number[]>([]);
+  const [remarks, setRemarks] = useState("");
+  const [sermonName, setSermonName] = useState("");
   const [channelName, setChannelName] = useState("");
 
   // ==================================================
   // REPEATED
   // ==================================================
-
-  const [isRepeated, setIsRepeated] = useState(false);
   const [repeatType, setRepeatType] = useState("");
+
+  // ==================================================
+  // DUPLICATE CHECK
+  // ==================================================
+
+  type DuplicateMatch = {
+    audioCode?: number;
+    videoCode?: number;
+    productName: string;
+    eventName: string;
+    date: string;
+  };
+
+  const [showDuplicateModal, setShowDuplicateModal] = useState(false);
+  const [duplicateMatches, setDuplicateMatches] = useState<{
+    productMatches: DuplicateMatch[];
+    eventMatches: DuplicateMatch[];
+  }>({
+    productMatches: [],
+    eventMatches: [],
+  });
+
+  const closeDuplicateModal = () => setShowDuplicateModal(false);
 
   // ==================================================
   // ERROR
@@ -415,7 +413,7 @@ export function useEditAudio() {
   // UNSAVED CHANGES
   // ==================================================
   const hasUnsavedChanges = useMemo(() => {
-    if (!audio) return false;
+    if (!audio  || initializedAudioCode !== Number(audio.Code)) return false;
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const original = audio as unknown as Record<string, any>;
@@ -425,142 +423,73 @@ export function useEditAudio() {
       ? toDateTimeLocal(audio.TDate)
       : "";
 
-    // Original registered speakers
-    const rawSpeakerCode =
-      original.Speaker_Code ??
-      original.speakerCode ??
-      (Array.isArray(original.AudioSpeakers)
-        ? (original.AudioSpeakers[0] as Record<string, unknown> | undefined)?.Speaker_Code
-        : undefined);
+    
+    const originalSpeakerRelation = Array.isArray(original.AudioSpeaker)
+      ? original.AudioSpeaker
+      : Array.isArray(original.AudioSpeakers)
+        ? original.AudioSpeakers
+        : [];
 
-    const originalSpeakerCode =
-      rawSpeakerCode != null && Number.isFinite(Number(rawSpeakerCode))
-        ? Number(rawSpeakerCode)
-        : null;
-
-    const currentSpeakerCode = selectedSpeakerCode; 
-
-    // Original manual speakers
-    const originalManualSpeakers = normalizeManualSpeakers(
-      original.manualSpeakers ?? original.Manual_Speakers
+    const originalSpeakerCodes = normalizeSpeakerCodes(
+      originalSpeakerRelation.map(
+        (entry: {
+          Speaker_Code?: number;
+          Speaker?: { Code?: number };
+        }) => entry.Speaker_Code ?? entry.Speaker?.Code
+      )
     );
 
-    const currentManualSpeakers =
-      normalizeManualSpeakers(manualSpeakers);
+
+    const currentSpeakerCodes = normalizeSpeakerCodes(selectedSpeakerCode);
+
+
+    // IsRepeated belongs to the related Event in some API responses,
+    // and to the audio root in older responses.
+    const originalEvent = original.Event as
+      | { IsRepeated?: boolean | number | string | null; isRepeated?: boolean | number | null }
+      | null
+      | undefined;
+    const originalIsRepeated = Boolean(
+      originalEvent?.IsRepeated ??
+        originalEvent?.isRepeated ??
+        original.IsRepeated ??
+        original.isRepeated ??
+        false
+    );
 
     return (
       date !== originalDate ||
-
       title !== (audio.ItemName ?? "") ||
-
       item !== String(audio.Item_Code ?? "") ||
-
       production1 !== String(audio.ProdEntity1_Code ?? "") ||
-
       production2 !== String(audio.ProdEntity2_Code ?? "") ||
-
       sector !== String(audio.Sec_Code ?? "") ||
-
-      translation !== String(audio.Translation_Code ?? "") ||
-
       productType !== String(audio.ItemType_Code ?? "") ||
-
       productName !== (audio.ItemName ?? "") ||
-
       productSerial !== String(audio.ItemSer_Code ?? "") ||
-
       eventType !== String(audio.EventType_Code ?? "") ||
-
       eventName !== String(audio.Event_Code ?? "") ||
-
       eventNameText.trim() !== originalEventNameText.trim() ||
-
       productionLine !== String(audio.ProdLine_Code ?? "") ||
-
-      hymnName !== String(audio.Sermon_Code ?? "") ||
-
-      // Registered speakers
-      currentSpeakerCode !== originalSpeakerCode ||
-
-      // Manual speakers
-      JSON.stringify(currentManualSpeakers) !==
-        JSON.stringify(originalManualSpeakers) ||
-
-      channelName !== (
-        audio.ChannelName ??
-        (audio.Channel_Code != null
-          ? String(audio.Channel_Code)
-          : "")
-      ) ||
-
+      sermonName !== String(audio.Sermon_Code ?? "") ||
+      JSON.stringify([...currentSpeakerCodes].sort((a, b) => a - b)) !== JSON.stringify([...originalSpeakerCodes].sort((a, b) => a - b)) ||
+      channelName !== (audio.ChannelName ?? (audio.Channel_Code != null ? String(audio.Channel_Code) : "")) ||
       contentType !== String(audio.ContentType_Code ?? "") ||
-
       content1 !== String(original.Content1 ?? original.content1 ?? "") ||
-
       content2 !== String(original.Content2 ?? original.content2 ?? "") ||
-
       content3 !== String(original.Content3 ?? original.content3 ?? "") ||
-
       content4 !== String(original.Content4 ?? original.content4 ?? "") ||
-
       content5 !== String(original.Content5 ?? original.content5 ?? "") ||
-
-      isRepeated !== Boolean(
-        original.IsRepeated ?? original.isRepeated ?? false
-      ) ||
-
-      repeatType !== String(
-        original.RepeatType ?? original.repeatType ?? ""
-      ) ||
-
+      isRepeated !== originalIsRepeated ||
+      repeatType !== String(original.RepeatType ?? original.repeatType ?? "") ||
       youtubeLink !== (audio.YouTubeLink ?? "") ||
-
       facebookLink !== (audio.FaceBookLink ?? "") ||
-
       instagramLink !== (audio.InstagramLink ?? "") ||
-
-      Boolean(audioFile) ||
-
-      (
-        serverFileName !== "" &&
-        serverFileName !== (audio.FileName ?? "")
-      )
+      soundcloudLink !== (audio.SoundCloudLink ?? "") ||
+      remarks !== (audio.Remarks ?? "") ||
+      Boolean(audioFile) || ( serverFileName !== "" && serverFileName !== (audio.FileName ?? "") )
     );
-  }, [
-    audio,
-    date,
-    title,
-    item,
-    production1,
-    production2,
-    sector,
-    translation,
-    productType,
-    productName,
-    productSerial,
-    eventType,
-    eventName,
-    eventNameText,
-    originalEventNameText,
-    productionLine,
-    hymnName,
-    manualSpeakers,
-    channelName,
-    contentType,
-    content1,
-    content2,
-    content3,
-    content4,
-    content5,
-    isRepeated,
-    repeatType,
-    youtubeLink,
-    facebookLink,
-    instagramLink,
-    audioFile,
-    serverFileName,
-    selectedSpeakerCode,
-  ]);
+  }, [audio, initializedAudioCode, date, title, item, production1, production2, sector, productType, productName, productSerial, eventType, eventName, eventNameText, originalEventNameText, productionLine, sermonName, channelName, contentType, content1, content2, content3, content4, content5, isRepeated, repeatType, youtubeLink, facebookLink, instagramLink, soundcloudLink, audioFile, serverFileName, selectedSpeakerCode, remarks]);
 
 
   // ==================================================
@@ -629,9 +558,7 @@ export function useEditAudio() {
     const audioExtra = audio as unknown as Record<string, unknown>;
 
     setTitle(audio.ItemName ?? "");
-    setItem(
-      audio.Item_Code != null ? String(audio.Item_Code) : ""
-    );
+    setItem(audio.Item_Code != null ? String(audio.Item_Code) : "");
 
     if (audio.TDate) {
       const parsedDate = new Date(audio.TDate);
@@ -641,145 +568,77 @@ export function useEditAudio() {
       }
     }
 
-    setProduction1(
-      audio.ProdEntity1_Code != null
-        ? String(audio.ProdEntity1_Code)
-        : ""
-    );
-
-    setProduction2(
-      audio.ProdEntity2_Code != null
-        ? String(audio.ProdEntity2_Code)
-        : ""
-    );
-
-    setSector(
-      audio.Sec_Code != null ? String(audio.Sec_Code) : ""
-    );
-
-    setTranslation(
-      audio.Translation_Code != null
-        ? String(audio.Translation_Code)
-        : ""
-    );
-
-    setProductType(
-      audio.ItemType_Code != null
-        ? String(audio.ItemType_Code)
-        : ""
-    );
-
+    setProduction1(audio.ProdEntity1_Code != null ? String(audio.ProdEntity1_Code) : "");
+    setProduction2(audio.ProdEntity2_Code != null ? String(audio.ProdEntity2_Code) : "");
+    setSector(audio.Sec_Code != null ? String(audio.Sec_Code) : "");
+    setProductType(audio.ItemType_Code != null ? String(audio.ItemType_Code) : "");
     setProductName(audio.ItemName ?? "");
+    setProductSerial(audio.ItemSer_Code != null ? String(audio.ItemSer_Code) : "");
+    setEventType(audio.EventType_Code != null ? String(audio.EventType_Code) : "");
+    setEventName(audio.Event_Code != null ? String(audio.Event_Code) : "");
+    setProductionLine(audio.ProdLine_Code != null ? String(audio.ProdLine_Code) : "");
 
-    setProductSerial(
-      audio.ItemSer_Code != null
-        ? String(audio.ItemSer_Code)
-        : ""
-    );
+    setSermonName(audio.Sermon_Code != null ? String(audio.Sermon_Code) : "");
 
-    setEventType(
-      audio.EventType_Code != null
-        ? String(audio.EventType_Code)
-        : ""
-    );
+    const audioSpeakers = Array.isArray(audioExtra.AudioSpeaker)
+      ? (audioExtra.AudioSpeaker as Array<{
+          Speaker_Code?: number;
+          Speaker?: { Code?: number } | null;
+        }>)
+      : Array.isArray(audioExtra.AudioSpeakers)
+        ? (audioExtra.AudioSpeakers as Array<{
+            Speaker_Code?: number;
+            Speaker?: { Code?: number } | null;
+          }>)
+        : [];
 
-    setEventName(
-      audio.Event_Code != null
-        ? String(audio.Event_Code)
-        : ""
-    );
-
-    setProductionLine(
-      audio.ProdLine_Code != null
-        ? String(audio.ProdLine_Code)
-        : ""
-    );
-
-    setHymnName(
-      audio.Sermon_Code != null
-        ? String(audio.Sermon_Code)
-        : ""
-    );
-
-    
-    // Main registered speaker
-    const rawSpeakerCode =
-      audioExtra.Speaker_Code ??
-      audioExtra.speakerCode ??
-      (Array.isArray(audioExtra.AudioSpeakers)
-        ? (audioExtra.AudioSpeakers[0] as Record<string, unknown> | undefined)?.Speaker_Code
-        : undefined);
-
-    setSelectedSpeakerCode(
-      rawSpeakerCode != null && Number.isFinite(Number(rawSpeakerCode))
-        ? Number(rawSpeakerCode)
-        : null
-    );
-
-
-    // Manual speakers may arrive as a JSON string or an already-parsed array.
-    setManualSpeakers(
-      normalizeManualSpeakers(
-        audioExtra.manualSpeakers ?? audioExtra.Manual_Speakers
+    const loadedSpeakerCodes = normalizeSpeakerCodes(
+      audioSpeakers.map(
+        (entry) => entry.Speaker_Code ?? entry.Speaker?.Code
       )
     );
+
+    setSelectedSpeakerCode(loadedSpeakerCodes);
+
+    setRemarks(String(audioExtra.Remarks ?? audioExtra.remarks ?? ""));
+
+
+    const eventRelation = audioExtra.Event as
+      | {
+          IsRepeated?: boolean | null;
+          isRepeated?: boolean | null;
+        }
+      | null
+      | undefined;
+
+    const repeatedValue =
+      eventRelation?.IsRepeated ??
+      eventRelation?.isRepeated ??
+      audioExtra.IsRepeated ??
+      audioExtra.isRepeated ??
+      audioExtra.EventStatus;
 
     setIsRepeated(
-      Boolean(
-        audioExtra.IsRepeated ??
-          audioExtra.isRepeated ??
-          false
-      )
+      repeatedValue === true ||
+      repeatedValue === 1 ||
+      repeatedValue === "1" ||
+      String(repeatedValue ?? "").trim().toUpperCase() === "Y" ||
+      String(repeatedValue ?? "").trim().toLowerCase() === "true"
     );
 
-    setRepeatType(
-      audioExtra.RepeatType != null
-        ? String(audioExtra.RepeatType)
-        : audioExtra.repeatType != null
-          ? String(audioExtra.repeatType)
-          : ""
-    );
+    setRepeatType( audioExtra.RepeatType != null ? String(audioExtra.RepeatType) : audioExtra.repeatType != null ? String(audioExtra.repeatType) : "" );
+    setContentType( audio.ContentType_Code != null ? String(audio.ContentType_Code) : "" );
+    setChannelName( audio.ChannelName ?? (audio.Channel_Code != null ? String(audio.Channel_Code) : "") );
 
-    setContentType(
-      audio.ContentType_Code != null
-        ? String(audio.ContentType_Code)
-        : ""
-    );
+    setContent1( String(audioExtra.Content1 ?? audioExtra.content1 ?? "") );
+    setContent2( String(audioExtra.Content2 ?? audioExtra.content2 ?? "") );
+    setContent3( String(audioExtra.Content3 ?? audioExtra.content3 ?? "") );
+    setContent4( String(audioExtra.Content4 ?? audioExtra.content4 ?? "") );
+    setContent5( String(audioExtra.Content5 ?? audioExtra.content5 ?? "") );
 
-    setChannelName(
-      audio.ChannelName ??
-        (audio.Channel_Code != null
-          ? String(audio.Channel_Code)
-          : "")
-    );
+    const existingDuration = audioExtra.Duration ?? audioExtra.duration;
 
-    setContent1(
-      String(audioExtra.Content1 ?? audioExtra.content1 ?? "")
-    );
-
-    setContent2(
-      String(audioExtra.Content2 ?? audioExtra.content2 ?? "")
-    );
-
-    setContent3(
-      String(audioExtra.Content3 ?? audioExtra.content3 ?? "")
-    );
-
-    setContent4(
-      String(audioExtra.Content4 ?? audioExtra.content4 ?? "")
-    );
-
-    setContent5(
-      String(audioExtra.Content5 ?? audioExtra.content5 ?? "")
-    );
-
-    const existingDuration =
-      audioExtra.Duration ?? audioExtra.duration;
-
-    if (
-      existingDuration != null &&
-      existingDuration !== ""
-    ) {
+    if ( existingDuration != null && existingDuration !== "" ) {
       setAudioDuration(String(existingDuration));
     } else {
       setAudioDuration("");
@@ -788,8 +647,10 @@ export function useEditAudio() {
     setYoutubeLink(audio.YouTubeLink ?? "");
     setFacebookLink(audio.FaceBookLink ?? "");
     setInstagramLink(audio.InstagramLink ?? "");
+    setSoundcloudLink(audio.SoundCloudLink ?? "");
 
     setExistingAudioFileName(audio.FileName ?? "");
+    setExistingAudioDisplayedName(String(audioExtra.DisplayedName ?? audio.FileName ?? ""));
 
     // Reset replacement selections when loading an audio
     setAudioFile(null);
@@ -797,6 +658,8 @@ export function useEditAudio() {
 
     // Existing audio preview is loaded by the authenticated preview effect.
     setAudioUrl("");
+
+    setInitializedAudioCode(Number(audio.Code));
 
     // setIsFormInitialized(true);
   }, [audio]);
@@ -889,6 +752,25 @@ export function useEditAudio() {
       setOriginalEventNameText("");
       setEventTextInitializedForCode(audioCode);
       return;
+    }
+
+     const selectedEventIsRepeated = (
+      selectedEvent as typeof selectedEvent & {
+        IsRepeated?: boolean | number | string | null;
+        isRepeated?: boolean | number | string | null;
+      }
+    ).IsRepeated ?? (
+      selectedEvent as typeof selectedEvent & {
+        isRepeated?: boolean | number | string | null;
+      }
+    ).isRepeated;
+
+    if (selectedEventIsRepeated != null) {
+      setIsRepeated(
+        selectedEventIsRepeated === true ||
+        selectedEventIsRepeated === 1 ||
+        selectedEventIsRepeated === "1"
+      );
     }
 
     const name = String(selectedEvent.DescA ?? "");
@@ -1055,7 +937,7 @@ export function useEditAudio() {
     if (audio?.FileName) {
       setExistingAudioFileName(audio.FileName);
       setAudioUrl("");
-      setPreviewReload((value) => value + 1);
+      // setPreviewReload((value) => value + 1);
     } else {
       setAudioUrl("");
       setExistingAudioFileName("");
@@ -1067,7 +949,7 @@ export function useEditAudio() {
   // SAVE AUDIO
   // ==================================================
 
-  const handleSave = async () => {
+  const handleSave = async (skipDuplicateCheck = false) => {
     if (!canEdit) {
       setError("ليس لديك صلاحية لتعديل هذا الصوت.");
       return;
@@ -1105,6 +987,62 @@ export function useEditAudio() {
       return;
     }
 
+    if (isLiturgiesServices && !production2) {
+      setError("يجب اختيار جهة الإنتاج");
+      return;
+    }
+
+    // ==================================================
+    // CHECK DUPLICATES BEFORE UPDATING THE AUDIO
+    // Event is optional. Send an empty eventName if none is selected.
+    // Exclude the current audio because this is the edit screen.
+    // ==================================================
+
+    if (!skipDuplicateCheck) {
+      try {
+        const selectedEventCode =
+          eventName && String(eventName).trim() !== ""
+            ? Number(eventName)
+            : null;
+
+        if (
+          selectedEventCode !== null &&
+          (!Number.isInteger(selectedEventCode) || selectedEventCode <= 0)
+        ) {
+          toast.error("كود المناسبة غير صحيح.");
+          return;
+        }
+
+        const duplicateResponse = await checkVideoDuplicates({
+          productName: productName.trim(),
+          eventName: selectedEventCode,
+          isRepeated,
+        }).unwrap();
+
+        const productMatches = (
+          duplicateResponse?.data?.productMatches ?? []
+        ).filter((match) => Number(match.audioCode ?? match.videoCode) !== code);
+        const eventMatches = (
+          duplicateResponse?.data?.eventMatches ?? []
+        ).filter((match) => Number(match.audioCode ?? match.videoCode) !== code);
+
+        if (productMatches.length > 0 || eventMatches.length > 0) {
+          setDuplicateMatches({ productMatches, eventMatches });
+          setShowDuplicateModal(true);
+          return;
+        }
+      } catch (duplicateError: unknown) {
+        const message = getApiErrorMessage(
+          duplicateError,
+          "تعذر فحص تكرار اسم المنتج أو الحدث."
+        );
+
+        setError(message);
+        toast.error(message);
+        return;
+      }
+    }
+
     // ==================================================
     // FORM DATA
     // ==================================================
@@ -1112,69 +1050,37 @@ export function useEditAudio() {
     const formData = new FormData();
 
     formData.append("date", date);
-    formData.append("title", title);
+    // formData.append("title", title);
     formData.append("item", item);
-
     if (production1) formData.append("production1", production1);
     if (production2) formData.append("production2", production2);
-
     if (sector) formData.append("sector", sector);
-
-    if (translation.trim()) {
-      formData.append("translation", translation);
-    }
-
     if (productType) formData.append("productType", productType);
-
-    if (productName.trim()) {
-      formData.append("productName", productName.trim());
-    }
-
-    if (productSerial.trim()) {
-      formData.append("productSerial", productSerial);
-    }
-
+    if (productName.trim()) { formData.append("productName", productName.trim()); }
+    if (productSerial.trim()) { formData.append("productSerial", productSerial); }
     if (eventType) formData.append("eventType", eventType);
     if (eventName) formData.append("eventName", eventName);
+    if (productionLine) { formData.append("productionLine", productionLine); }
 
-    if (productionLine) {
-      formData.append("productionLine", productionLine);
-    }
+    if (sermonName) formData.append("sermonName", sermonName);
 
-    if (hymnName) formData.append("hymnName", hymnName);
-  
-    formData.append( "speakerCode", selectedSpeakerCode?.toString() ?? "" );
-    formData.append("manualSpeakers",JSON.stringify(manualSpeakers));
-   
-   
-    // if (speakerName) formData.append("speakerName", speakerName);
-
+    formData.append("speakerCodes", JSON.stringify(selectedSpeakerCode));
     formData.append("isRepeated", String(isRepeated));
-
     if (repeatType) formData.append("repeatType", repeatType);
-
-    if (youtubeLink.trim()) {
-      formData.append("youtubeLink", youtubeLink.trim());
-    }
-
-    if (facebookLink.trim()) {
-      formData.append("facebookLink", facebookLink.trim());
-    }
-
-    if (instagramLink.trim()) {
-      formData.append("instagramLink", instagramLink.trim());
-    }
+    if (youtubeLink.trim()) { formData.append("youtubeLink", youtubeLink.trim()); }
+    if (facebookLink.trim()) { formData.append("facebookLink", facebookLink.trim()); }
+    if (instagramLink.trim()) { formData.append("instagramLink", instagramLink.trim()); }
+    if (soundcloudLink.trim()) { formData.append("soundcloudLink", soundcloudLink.trim()); }
 
     formData.append("channelName", channelName);
-
     formData.append("contentType", contentType);
     formData.append("content1", content1);
     formData.append("content2", content2);
     formData.append("content3", content3);
     formData.append("content4", content4);
     formData.append("content5", content5);
-
     formData.append("duration", audioDuration);
+    formData.append("remarks", remarks);
 
     // ==================================================
     // AUDIO SOURCE
@@ -1254,7 +1160,7 @@ export function useEditAudio() {
     } catch (requestError: unknown) {
       console.error("Update audio error:", requestError);
 
-      const message = getErrorMessage(
+      const message = getApiErrorMessage(
         requestError,
         "حدث خطأ أثناء تحديث الصوت."
       );
@@ -1265,6 +1171,13 @@ export function useEditAudio() {
     }
   };
 
+  // Continue saving after the user confirms the duplicate warning.
+  // All other validation and update steps still run.
+  const handleSaveAnyway = () => {
+    setShowDuplicateModal(false);
+    void handleSave(true);
+  };
+
 
   // ==================================================
   // SUBMIT AUDIO
@@ -1272,7 +1185,7 @@ export function useEditAudio() {
 
   const handleSubmit = async () => {
     if (!canEdit) {
-      setError("ليس لديك صلاحية لتقديم هذا الصوت.");
+      setError("ليس لديك صلاحية لأرشفة هذا الصوت.");
       return;
     }
 
@@ -1281,13 +1194,13 @@ export function useEditAudio() {
     try {
       await submitAudio(code).unwrap();
 
-      toast.success("تم تقديم الصوت للمراجعة بنجاح.");
+      toast.success("تم أرشفة الصوت بنجاح.");
 
       router.push("/audios");
     } catch (requestError: unknown) {
-      const message = getErrorMessage(
+      const message = getApiErrorMessage(
         requestError,
-        "حدث خطأ أثناء تقديم الصوت."
+        "حدث خطأ أثناء أرشفة الصوت."
       );
 
       toast.error(message);
@@ -1299,6 +1212,7 @@ export function useEditAudio() {
   // ==================================================
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [isDeletingAudio, setIsDeletingAudio] = useState(false);
 
   const handleDelete = async () => {
     if (!canDelete) {
@@ -1307,6 +1221,7 @@ export function useEditAudio() {
     }
 
     setError("");
+    setIsDeletingAudio(true);
 
     try {
       await deleteAudio(code).unwrap();
@@ -1316,12 +1231,14 @@ export function useEditAudio() {
       setShowDeleteModal(false);
       router.push("/audios");
     } catch (requestError: unknown) {
-      const message = getErrorMessage(
+      const message = getApiErrorMessage(
         requestError,
         "حدث خطأ أثناء حذف الصوت."
       );
 
       toast.error(message);
+    } finally {
+      setIsDeletingAudio(false);
     }
   };
 
@@ -1383,7 +1300,7 @@ export function useEditAudio() {
 
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [newValue, setNewValue] = useState("");
-    const [addType, setAddType] = useState<"item" | "production1" | "production2" | "sector" | "translation" | "productType" | "eventType" | "productionLine" | "productSerial" | "song" | "speaker" | "channel" | null>(null);
+    const [addType, setAddType] = useState<"item" | "production1" | "production2" | "sector" | "productType" | "eventType" | "productionLine" | "productSerial" | "speaker" | "sermon" | "channel" | null>(null);
   
   
     const handleAddItem = async () => {
@@ -1410,12 +1327,7 @@ export function useEditAudio() {
             await addSector({ DescA: newValue.trim() }).unwrap();
             await refetchSectors();
             break;
-  
-          case "translation":
-            await addTranslation({ DescA: newValue.trim() }).unwrap();
-            await refetchTranslations();
-            break;
-  
+
           case "productType":
             await addItemType({ DescA: newValue.trim() }).unwrap();
             await refetchItemsType();
@@ -1436,20 +1348,34 @@ export function useEditAudio() {
             await refetchItemsSer();
           break;
   
-          case "song":
-            await addSong({ DescA: newValue.trim() }).unwrap();
-            await refetchSongs();
-            break;
-  
           case "speaker": {
             const result = await addSpeaker({ DescA: newValue.trim() }).unwrap();
+
             await refetchSpeakers();
+
             const newCode = result?.Code ?? result?.data?.Code;
+
             if (newCode != null) {
-              setSelectedSpeakerCode(Number(newCode));
+              const code = Number(newCode);
+
+              if (Number.isInteger(code) && code > 0) {
+                setSelectedSpeakerCode((prev) =>
+                  prev.includes(code)
+                    ? prev
+                    : prev.length < 2
+                      ? [...prev, code]
+                      : prev
+                );
+              }
             }
+
             break;
           }
+
+          case "sermon":
+            await addSermon({ DescA: newValue.trim() }).unwrap();
+            await refetchSermons();
+          break;
   
           case "channel":
             await addChannel({ DescA: newValue.trim() }).unwrap();
@@ -1484,13 +1410,12 @@ export function useEditAudio() {
         case "production1": return "إضافة جهة إنتاج 1";
         case "production2": return "إضافة جهة إنتاج 2";
         case "sector": return "إضافة قطاع";
-        case "translation": return "إضافة ترجمة";
         case "productType": return "إضافة نوع منتج";
         case "eventType": return "إضافة نوع حدث";
         case "productionLine": return "إضافة خط إنتاج";
         case "productSerial": return "إضافة تسلسل منتج";
-        case "song": return "إضافة ترنيمة";
         case "speaker": return "إضافة متكلم";
+        case "sermon": return "إضافة غظه";
         case "channel": return "إضافة قناة";
         default: return "إضافة عنصر";
       }
@@ -1547,6 +1472,8 @@ export function useEditAudio() {
     setFacebookLink,
     instagramLink,
     setInstagramLink,
+    soundcloudLink,
+    setSoundcloudLink,
 
     // Content
     content1,
@@ -1575,19 +1502,18 @@ export function useEditAudio() {
     setProduction2,
     productionLine,
     setProductionLine,
+    isLiturgiesServices,
 
     // Sector / Translation
     sector,
     setSector,
-    translation,
-    setTranslation,
 
     // Authentication
     user,
     authLoading,
     isAuthenticated,
     isAdmin,
-    isViewer,
+    // isViewer,
     currentUserId,
 
     // Lookup data
@@ -1603,8 +1529,6 @@ export function useEditAudio() {
     productEntitiesOneIsLoading,
     productEntitiesTwo,
     productEntitiesTwoIsLoading,
-    songs,
-    songsIsLoading,
     speakers,
     speakersIsLoading,
     events,
@@ -1617,10 +1541,10 @@ export function useEditAudio() {
     itemsSerIsLoading,
     channels,
     channelsIsLoading,
-    translations,
-    translationsIsLoading,
     contentTypes,
     contentTypesIsLoading,
+    sermons,
+    sermonsIsLoading,
 
     // Audio API
     audioResponse,
@@ -1673,17 +1597,16 @@ export function useEditAudio() {
     setShowEventSuggestions,
     filteredEvents,
 
-    // Hymn / Speaker / Channel
-    hymnName,
-    setHymnName,
+    // Sermon / Speaker / Channel
+    sermonName,
+    setSermonName,
     // speakerName,
     // setSpeakerName,
 
     selectedSpeakerCode,
     setSelectedSpeakerCode,
-
-    manualSpeakers,
-    setManualSpeakers,
+    remarks,
+    setRemarks,
 
     channelName,
     setChannelName,
@@ -1693,6 +1616,13 @@ export function useEditAudio() {
     setIsRepeated,
     repeatType,
     setRepeatType,
+
+    // Duplicate check
+    showDuplicateModal,
+    duplicateMatches,
+    isCheckingDuplicates,
+    closeDuplicateModal,
+    handleSaveAnyway,
 
     // Error
     error,
@@ -1723,6 +1653,7 @@ export function useEditAudio() {
     // Delete modal
     showDeleteModal,
     setShowDeleteModal,
+    isDeletingAudio,
     handleDelete,
 
     uploadProgress,
@@ -1736,6 +1667,10 @@ export function useEditAudio() {
     newValue,
     setNewValue,
     closeAddModal,
+
+    motivationalPhrase,
+    isPhraseLoading,
+    phraseError,
 
   };
 }

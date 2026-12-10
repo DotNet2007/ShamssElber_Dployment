@@ -455,12 +455,12 @@ export interface AiPreviewStartResponse {
 }
 
 export interface VideoDuplicateMatch {
-  videoCode: number;
+  audioCode?: number;
+  videoCode?: number;
   productName: string;
   eventName: string;
   date: string;
-}
-
+};
 export interface CheckVideoDuplicatesPayload {
   productName: string;
   eventName: number | null;

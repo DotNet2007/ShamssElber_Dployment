@@ -1324,7 +1324,7 @@ export default function EditVideoPage() {
 
             {/* HYMN */}
 
-            <FormGroup label="اسم الترنيمه">
+            <FormGroup label="اسم الترنيمة">
               <SelectWrapper
                 isAdmin={isAdmin}
                 icon={<Music2 size={16} />}
@@ -1338,7 +1338,7 @@ export default function EditVideoPage() {
                   disabled={isLocked || songsIsLoading}
                 >
                   <option value="">
-                    {songsIsLoading ? "جاري تحميل الترانيم..." : "اختر ترنيمه"}
+                    {songsIsLoading ? "جاري تحميل الترانيم..." : "اختر ترنيمة"}
                   </option>
 
                   {songs.map((song) => (

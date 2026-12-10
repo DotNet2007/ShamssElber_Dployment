@@ -132,10 +132,7 @@ export function useEditVideo() {
   const [serverTotal, setServerTotal] = useState(0);
   const [serverVideosError, setServerVideosError] = useState("");
 
-  const [
-    getServerVideoFiles,
-    { isFetching: isLoadingServerVideos },
-  ] = useLazyGetServerVideoFilesQuery();
+  const [getServerVideoFiles,{ isFetching: isLoadingServerVideos },] = useLazyGetServerVideoFilesQuery();
 
   const loadServerVideos = async (
     page = serverPage,
@@ -535,7 +532,8 @@ export function useEditVideo() {
   // ==================================================
 
   type DuplicateMatch = {
-    videoCode: number;
+    audioCode?: number;
+    videoCode?: number;
     productName: string;
     eventName: string;
     date: string;

@@ -1309,7 +1309,7 @@ export default function Navbar() {
           ],
         },
         {
-          href: "/audioss",
+          href: "/audios",
           label: "أرشيف الصوت", englishLabel: "Audio Archive ",
           icon: Headphones,
           active: isPathActive("/audios"),
@@ -1413,7 +1413,7 @@ export default function Navbar() {
           ],
         },
         {
-          href: "/audioss",
+          href: "/audios",
           label: "أرشيف الصوت", englishLabel: "Audio Archive ",
           icon: Headphones,
           active: isPathActive("/audios"),
