@@ -2109,17 +2109,91 @@ function AudioTableSkeleton({ columnCount }: { columnCount: number }) {
   );
 }
 
+// function AudioMobileSkeleton() {
+//   const darkMode = useSavedTheme();
+//   const bg = darkMode ? "bg-[#48423A]" : "bg-[#EEE7D9]";
+//   return <div className="space-y-3">{Array.from({ length: 3 }).map((_, i) => (
+//     <div key={i} className={`space-y-3 rounded-2xl border p-4 ${darkMode ? "border-[#4A443B] bg-[#2E2A25]" : "border-[#E6DCC6] bg-white"}`}>
+//       <div className={`h-5 w-2/3 animate-pulse rounded ${bg}`} />
+//       <div className={`h-4 w-full animate-pulse rounded ${bg}`} />
+//       <div className={`h-4 w-4/5 animate-pulse rounded ${bg}`} />
+//     </div>
+//   ))}</div>;
+// }
+
+
+
 function AudioMobileSkeleton() {
   const darkMode = useSavedTheme();
-  const bg = darkMode ? "bg-[#48423A]" : "bg-[#EEE7D9]";
-  return <div className="space-y-3">{Array.from({ length: 3 }).map((_, i) => (
-    <div key={i} className={`space-y-3 rounded-2xl border p-4 ${darkMode ? "border-[#4A443B] bg-[#2E2A25]" : "border-[#E6DCC6] bg-white"}`}>
-      <div className={`h-5 w-2/3 animate-pulse rounded ${bg}`} />
-      <div className={`h-4 w-full animate-pulse rounded ${bg}`} />
-      <div className={`h-4 w-4/5 animate-pulse rounded ${bg}`} />
+  const card = darkMode
+    ? "border-[#4A443B] bg-[#2E2A25]"
+    : "border-[#E6DCC6] bg-white";
+
+  const skeleton = darkMode
+    ? "bg-[#48423A]"
+    : "bg-[#EEE7D9]";
+
+  return (
+    <div
+      aria-hidden="true"
+      className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 lg:grid-cols-4"
+    >
+      {Array.from({ length: 6 }).map((_, index) => (
+        <div
+          key={index}
+          className={`overflow-hidden rounded-2xl border shadow-sm ${card}`}
+        >
+          {/* AUDIO COVER */}
+          <div
+            className={`relative flex aspect-video items-center justify-center ${
+              darkMode
+                ? "bg-linear-to-br from-[#383025] to-[#29251F]"
+                : "bg-linear-to-br from-[#FFF1D1] to-[#F6E7C8]"
+            }`}
+          >
+            <div
+              className={`h-20 w-20 animate-pulse rounded-3xl ${skeleton}`}
+            />
+
+            {/* CODE BADGE */}
+            <div
+              className={`absolute bottom-3 right-3 h-6 w-16 animate-pulse rounded-lg ${skeleton}`}
+            />
+
+            {/* TYPE BADGE */}
+            <div
+              className={`absolute left-3 top-3 h-5 w-14 animate-pulse rounded-lg ${skeleton}`}
+            />
+          </div>
+
+          {/* CARD CONTENT */}
+          <div className="space-y-4 p-4">
+            {/* TITLE */}
+            <div className={`h-5 w-3/4 animate-pulse rounded-md ${skeleton}`} />
+
+            {/* ITEM */}
+            <div className="flex items-center justify-between gap-3">
+              <div className={`h-3 w-14 animate-pulse rounded ${skeleton}`} />
+              <div className={`h-4 w-1/2 animate-pulse rounded ${skeleton}`} />
+            </div>
+
+            {/* DATE */}
+            <div className="flex items-center justify-between gap-3">
+              <div className={`h-3 w-14 animate-pulse rounded ${skeleton}`} />
+              <div className={`h-4 w-1/3 animate-pulse rounded ${skeleton}`} />
+            </div>
+
+            {/* ACTION BUTTON */}
+            <div
+              className={`h-10 w-full animate-pulse rounded-xl ${skeleton}`}
+            />
+          </div>
+        </div>
+      ))}
     </div>
-  ))}</div>;
+  );
 }
+
 
 
 /* =========================================================
@@ -2253,9 +2327,9 @@ function AudioToolbar({
               </button>
 
               {showColumnMenu && (
-                <div className={`${darkMode ? "border-[#4A443B] bg-[#38332D]" : "border-[#E6DCC6] bg-[#FFFFFF]"} absolute right-0 top-12 z-40 max-h-[min(70vh,520px)] w-64 overflow-y-auto rounded-xl border p-2 shadow-xl`}>
+                <div className={`${darkMode ? "border-[#4A443B] bg-[#38332D]" : "border-[#E6DCC6] bg-[#FFFFFF]"} absolute right-0 top-12 z-40 max-h-100 w-64 overflow-y-auto rounded-xl border p-2 shadow-xl`}>
                   <p className={`${darkMode ? "text-[#B8B0A0]" : "text-[#5E5A52]"} px-2 pb-2 pt-1 text-[11px] font-bold `}>
-                    اسم المنتج ثابت، وباقي الأعمدة يمكن تحديدها أو إلغاء تحديدها
+                    اسم المنتج ثابت. يمكنك اختيار حتى 6 أعمدة إضافية (7 أعمدة إجمالاً).
                   </p>
 
                   <div className={`mb-2 grid grid-cols-3 gap-1 rounded-lg p-1 ${darkMode ? "bg-[#26231F]" : "bg-[#FFF6E0]"}`}>
@@ -2332,14 +2406,14 @@ function AudioToolbar({
 
           {/* DATE FILTERS */}
           <DateFilter
-            label="من التاريخ"
+            label="من تاريخ"
             value={dateFrom}
             onChange={onDateFromChange}
             theme={theme}
           />
 
           <DateFilter
-            label="إلى التاريخ"
+            label="إلى تاريخ"
             value={dateTo}
             onChange={onDateToChange}
             theme={theme}
@@ -2365,7 +2439,7 @@ function AudioToolbar({
               className="inline-flex h-10 items-center justify-center gap-2 rounded-[9px] bg-emerald-600 px-4 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Archive size={15} />
-              <span>{isArchiving ? "جارٍ الأرشفة..." : `أرشفة${selectedCount ? ` (${selectedCount})` : ""}`}</span>
+              {isArchiving ? "جاري الأرشفة..." : `أرشفة (${selectedCount})`}
             </button>
           )}
 

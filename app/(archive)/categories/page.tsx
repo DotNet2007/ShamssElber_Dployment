@@ -1,132 +1,138 @@
+
 "use client";
 
 import Link from "next/link";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-import { Package, Building2, Factory, Layers3, Languages, Boxes, CalendarDays, GitBranch, ListOrdered, Music2, Mic2, Radio, FileText, ArrowLeft } from "lucide-react";
+import {
+  Package,
+  Building2,
+  Factory,
+  Layers3,
+  Languages,
+  Boxes,
+  CalendarDays,
+  GitBranch,
+  ListOrdered,
+  Music2,
+  Mic2,
+  Radio,
+  FileText,
+  ArrowLeft,
+  Settings2,
+  ChevronLeft,
+  Home,
+} from "lucide-react";
 
 import { useAuth } from "@/app/context/AuthContext";
+import { useSavedTheme } from "@/app/components/Layout/navbar";
+
+// =========================================
+// DROPDOWN CARDS
+// =========================================
 
 const dropdownCards = [
   {
     title: "الأصناف",
-    description: "إدارة قائمة الأصناف",
+    description: "إدارة قائمة الأصناف المستخدمة في النظام",
     href: "/categories/items",
     icon: Package,
-    iconBg: "bg-blue-50",
-    iconColor: "text-blue-600",
   },
   {
     title: "جهات الإنتاج الرئيسية",
     description: "إدارة جهات الإنتاج الرئيسية",
     href: "/categories/production-entities-one",
     icon: Factory,
-    iconBg: "bg-emerald-50",
-    iconColor: "text-emerald-600",
   },
   {
     title: "جهات الإنتاج الثانوية",
     description: "إدارة جهات الإنتاج الثانوية",
     href: "/categories/production-entities-two",
     icon: Building2,
-    iconBg: "bg-purple-50",
-    iconColor: "text-purple-600",
   },
   {
     title: "القطاعات",
-    description: "إدارة قطاعات الشركة",
+    description: "إدارة قطاعات الشركة وتنظيمها",
     href: "/categories/sectors",
     icon: Building2,
-    iconBg: "bg-amber-50",
-    iconColor: "text-amber-600",
   },
   {
     title: "الترجمات",
-    description: "إدارة قائمة الترجمات",
+    description: "إدارة اللغات والترجمات المتاحة",
     href: "/categories/translations",
     icon: Languages,
-    iconBg: "bg-pink-50",
-    iconColor: "text-pink-600",
   },
   {
     title: "أنواع المنتجات",
-    description: "إدارة أنواع المنتجات",
+    description: "إدارة أنواع المنتجات وتصنيفاتها",
     href: "/categories/product-types",
     icon: Boxes,
-    iconBg: "bg-blue-50",
-    iconColor: "text-blue-600",
   },
   {
     title: "أنواع الأحداث",
-    description: "إدارة أنواع الأحداث",
+    description: "إدارة أنواع الأحداث المختلفة",
     href: "/categories/event-types",
     icon: Layers3,
-    iconBg: "bg-emerald-50",
-    iconColor: "text-emerald-600",
   },
   {
     title: "خطوط الإنتاج",
-    description: "إدارة خطوط الإنتاج",
+    description: "إدارة خطوط الإنتاج وربطها بالمنتجات",
     href: "/categories/production-lines",
     icon: GitBranch,
-    iconBg: "bg-purple-50",
-    iconColor: "text-purple-600",
   },
   {
     title: "الأرقام التسلسلية",
     description: "إدارة الأرقام التسلسلية للمنتجات",
     href: "/categories/product-serials",
     icon: ListOrdered,
-    iconBg: "bg-orange-50",
-    iconColor: "text-orange-600",
   },
   {
     title: "الأحداث",
-    description: "إدارة قائمة الأحداث",
+    description: "إدارة قائمة الأحداث المسجلة",
     href: "/categories/events",
     icon: CalendarDays,
-    iconBg: "bg-pink-50",
-    iconColor: "text-pink-600",
   },
   {
     title: "الترانيم",
     description: "إدارة قائمة الترانيم",
     href: "/categories/songs",
     icon: Music2,
-    iconBg: "bg-blue-50",
-    iconColor: "text-blue-600",
   },
   {
     title: "المتكلمين",
-    description: "إدارة قائمة المتكلمين",
+    description: "إدارة بيانات المتكلمين",
     href: "/categories/speakers",
     icon: Mic2,
-    iconBg: "bg-emerald-50",
-    iconColor: "text-emerald-600",
   },
   {
     title: "قنوات النشر",
-    description: "إدارة قنوات النشر",
+    description: "إدارة قنوات النشر المختلفة",
     href: "/categories/channels",
     icon: Radio,
-    iconBg: "bg-purple-50",
-    iconColor: "text-purple-600",
   },
   {
     title: "أنواع المحتوى",
-    description: "إدارة أنواع المحتوى",
+    description: "إدارة أنواع المحتوى وتصنيفاته",
     href: "/categories/content-types",
     icon: FileText,
-    iconBg: "bg-amber-50",
-    iconColor: "text-amber-600",
   },
 ];
+
+// =========================================
+// MAIN COMPONENT
+// =========================================
 
 export default function DropdownManagementPage() {
   const { user, isLoading, isAuthenticated } = useAuth();
 
+  const darkMode = useSavedTheme();
+
   const router = useRouter();
+
+  // =========================================
+  // AUTHENTICATION & PERMISSIONS
+  // =========================================
 
   useEffect(() => {
     if (isLoading) return;
@@ -141,26 +147,45 @@ export default function DropdownManagementPage() {
     }
   }, [isLoading, isAuthenticated, user, router]);
 
+  // =========================================
+  // THEME COLORS
+  // =========================================
+
+  const pageBg = darkMode ? "#1F1D1A" : "#FFFDF8";
+  const cardBg = darkMode ? "#2E2A25" : "#FFFFFF";
+  const sectionBg = darkMode ? "#26231F" : "#FFF6E0";
+  const borderColor = darkMode ? "#4A443B" : "#E6DCC6";
+
+  const headingColor = darkMode ? "#FAF6EC" : "#363636";
+  const mutedColor = darkMode ? "#A69D8D" : "#766F63";
+
+  const accentColor = "#F7B83E";
+  const iconColor = darkMode ? "#F7B83E" : "#C77A00";
+
+  // =========================================
+  // LOADING
+  // =========================================
+
   if (isLoading) {
     return (
       <main
         dir="rtl"
         className="flex min-h-[calc(100vh-74px)] items-center justify-center"
+        style={{ backgroundColor: pageBg }}
       >
         <div className="flex flex-col items-center gap-4">
           <div
-            className="
-              h-10
-              w-10
-              animate-spin
-              rounded-full
-              border-4
-              border-slate-200
-              border-t-blue-600
-            "
+            className="h-11 w-11 animate-spin rounded-full border-[3px]"
+            style={{
+              borderColor,
+              borderTopColor: accentColor,
+            }}
           />
 
-          <p className="text-sm text-slate-500">
+          <p
+            className="text-sm font-medium"
+            style={{ color: mutedColor }}
+          >
             جاري التحقق من الصلاحيات...
           </p>
         </div>
@@ -171,181 +196,249 @@ export default function DropdownManagementPage() {
   if (!isAuthenticated || user?.isAdmin !== true) {
     return null;
   }
-  
+
+  // =========================================
+  // MAIN PAGE
+  // =========================================
 
   return (
     <main
       dir="rtl"
-      className="
-        mx-auto
-        w-full
-        max-w-400
-        px-5
-        py-12
-        md:py-16
-      "
+      className="min-h-[calc(100vh-74px)] transition-colors duration-300"
+      style={{ backgroundColor: pageBg }}
     >
-      <div className="mb-8">
-        <h1
-          className="
-            text-2xl
-            font-bold
-            tracking-tight
-            text-slate-900
-            md:text-3xl
-          "
-        >
-          إدارة قوائم الاختيارات
-        </h1>
+      <div className="mx-auto w-full px-4 py-8 sm:px-6 lg:py-10">
 
-        <p
-          className="
-            mt-2
-            text-sm
-            text-slate-500
-            md:text-[15px]
-          "
-        >
-          إدارة جميع القوائم المستخدمة في النظام
-        </p>
+        {/* =====================================
+            PAGE HEADER
+        ===================================== */}
 
-        {user && (
-          <p className="mt-2 text-xs text-slate-400">
-            مرحباً، {user.userName}
-          </p>
-        )}
-      </div>
+        <div className="mb-8 flex items-center justify-between gap-3">
 
-      <div
-        className="
-          grid
-          grid-cols-1
-          gap-5
-          sm:grid-cols-2
-          lg:grid-cols-3
-          xl:grid-cols-4
-        "
-      >
-        {dropdownCards.map((card) => {
-          const Icon = card.icon;
+          {/* Breadcrumb */}
 
-          return (
+          <nav
+            aria-label="مسار التنقل"
+            className="flex flex-wrap items-center gap-2 text-sm"
+          >
             <Link
-              key={card.href}
-              href={card.href}
-              className="
-                group
-                relative
-                min-h-47.5
-                overflow-hidden
-                rounded-2xl
-                border
-                border-slate-200
-                bg-white
-                p-6
-                shadow-[0_2px_10px_rgba(15,23,42,0.04)]
-                transition-all
-                duration-200
-                hover:-translate-y-1
-                hover:border-slate-300
-                hover:shadow-[0_10px_30px_rgba(15,23,42,0.08)]
-              "
+              href="/"
+              className={`
+                flex items-center gap-2
+                transition-colors duration-200
+                ${
+                  darkMode
+                    ? "text-[#B8B0A0] hover:text-[#F7B83E]"
+                    : "text-[#766F63] hover:text-[#9A5B00]"
+                }
+              `}
             >
-              <div
-                className="
-                  pointer-events-none
-                  absolute
-                  -left-10
-                  -top-10
-                  h-32
-                  w-32
-                  rounded-full
-                  bg-slate-50
-                  transition-transform
-                  duration-300
-                  group-hover:scale-150
-                "
-              />
-
-              <div
-                className={`
-                  relative
-                  flex
-                  h-14
-                  w-14
-                  items-center
-                  justify-center
-                  rounded-2xl
-                  ${card.iconBg}
-                  ${card.iconColor}
-                  transition-transform
-                  duration-200
-                  group-hover:scale-105
-                `}
-              >
-                <Icon
-                  size={27}
-                  strokeWidth={1.8}
-                />
-              </div>
-
-              <div className="relative mt-5">
-                <h2
-                  className="
-                    text-lg
-                    font-bold
-                    text-slate-800
-                    transition-colors
-                    group-hover:text-blue-600
-                  "
-                >
-                  {card.title}
-                </h2>
-
-                <p
-                  className="
-                    mt-2
-                    max-w-70
-                    text-[13px]
-                    leading-6
-                    text-slate-500
-                  "
-                >
-                  {card.description}
-                </p>
-              </div>
-
-              <div
-                className="
-                  absolute
-                  bottom-6
-                  left-6
-                  flex
-                  h-8
-                  w-8
-                  items-center
-                  justify-center
-                  rounded-full
-                  bg-slate-50
-                  text-slate-400
-                  transition-all
-                  duration-200
-                  group-hover:bg-blue-50
-                  group-hover:text-blue-600
-                "
-              >
-                <ArrowLeft
-                  size={16}
-                  className="
-                    transition-transform
-                    duration-200
-                    group-hover:-translate-x-0.5
-                  "
-                />
-              </div>
+              <Home size={16} strokeWidth={1.8} />
+              <span>الرئيسية</span>
             </Link>
-          );
-        })}
+
+            <ChevronLeft
+              size={16}
+              className={
+                darkMode
+                  ? "text-[#8F887A]"
+                  : "text-[#C9BFAE]"
+              }
+            />
+
+            <span
+              aria-current="page"
+              className="font-bold"
+              style={{
+                color: darkMode ? "#F7D75A" : "#9A5B00",
+              }}
+            >
+              إدارة قوائم الاختيارات
+            </span>
+          </nav>
+
+          {/* System Badge */}
+
+          <div
+            className="
+              flex shrink-0 items-center gap-2
+              rounded-full border px-4 py-2
+              text-xs font-semibold
+            "
+            style={{
+              backgroundColor: sectionBg,
+              color: iconColor,
+              borderColor,
+            }}
+          >
+            <Settings2 size={15} />
+            <span>إدارة النظام</span>
+          </div>
+
+        </div>
+
+        {/* =====================================
+            SECTION TITLE
+        ===================================== */}
+
+        <div className="mb-6">
+          <h2
+            className="text-lg font-bold"
+            style={{ color: headingColor }}
+          >
+            القوائم الأساسية
+          </h2>
+
+          <p
+            className="mt-1 text-xs leading-6"
+            style={{ color: mutedColor }}
+          >
+            اختر القسم المطلوب لإدارة بياناته وتحديثها
+          </p>
+        </div>
+
+        {/* =====================================
+            DROPDOWN CARDS
+        ===================================== */}
+
+        <div
+          className="
+            grid grid-cols-1 gap-4
+            sm:grid-cols-2
+            lg:grid-cols-3
+            xl:grid-cols-4
+          "
+        >
+          {dropdownCards.map((card, index) => {
+            const Icon = card.icon;
+
+            return (
+              <Link
+                key={card.href}
+                href={card.href}
+                className={`
+                  group relative flex min-h-47.5 flex-col
+                  overflow-hidden rounded-2xl border p-5
+                  transition-all duration-300
+                  hover:-translate-y-1
+                  ${
+                    darkMode
+                      ? "hover:border-[#F7B83E] hover:shadow-[0_10px_28px_rgba(0,0,0,0.25)]"
+                      : "hover:border-[#F7B83E] hover:shadow-[0_10px_28px_rgba(120,90,30,0.10)]"
+                  }
+                `}
+                style={{
+                  backgroundColor: cardBg,
+                  borderColor,
+                  boxShadow: darkMode
+                    ? "0 3px 14px rgba(0,0,0,0.12)"
+                    : "0 3px 14px rgba(80,60,20,0.035)",
+                }}
+              >
+
+                {/* Decorative Background */}
+
+                <div
+                  className="
+                    pointer-events-none absolute
+                    -left-12 -top-12
+                    h-36 w-36 rounded-full opacity-50
+                    transition-transform duration-500
+                    group-hover:scale-150
+                  "
+                  style={{ backgroundColor: sectionBg }}
+                />
+
+                {/* Card Number */}
+
+                <span
+                  className="
+                    absolute left-5 top-5
+                    text-[11px] font-semibold tabular-nums
+                  "
+                  style={{ color: mutedColor }}
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+
+                {/* Icon */}
+
+                <div
+                  className="
+                    relative flex h-12 w-12
+                    items-center justify-center
+                    rounded-xl
+                    transition-all duration-300
+                    group-hover:scale-110
+                  "
+                  style={{
+                    backgroundColor: sectionBg,
+                    color: iconColor,
+                  }}
+                >
+                  <Icon size={24} strokeWidth={1.8} />
+                </div>
+
+                {/* Content */}
+
+                <div className="relative mt-5 flex-1">
+                  <h3
+                    className="
+                      text-[15px] font-bold
+                      transition-colors duration-200
+                      group-hover:text-[#C77A00]
+                      dark:group-hover:text-[#F7B83E]
+                    "
+                    style={{ color: headingColor }}
+                  >
+                    {card.title}
+                  </h3>
+
+                  <p
+                    className="mt-2 text-xs leading-6"
+                    style={{ color: mutedColor }}
+                  >
+                    {card.description}
+                  </p>
+                </div>
+
+                {/* Card Footer */}
+
+                <div
+                  className="
+                    relative mt-4 flex
+                    items-center justify-between
+                    border-t pt-3
+                  "
+                  style={{ borderColor }}
+                >
+                  <span
+                    className="text-xs font-semibold"
+                    style={{ color: mutedColor }}
+                  >
+                    إدارة القائمة
+                  </span>
+
+                  <div
+                    className="
+                      flex h-8 w-8 items-center justify-center
+                      rounded-full transition-all duration-300
+                      group-hover:-translate-x-1
+                    "
+                    style={{
+                      backgroundColor: sectionBg,
+                      color: iconColor,
+                    }}
+                  >
+                    <ArrowLeft size={16} />
+                  </div>
+                </div>
+
+              </Link>
+            );
+          })}
+        </div>
+
       </div>
     </main>
   );

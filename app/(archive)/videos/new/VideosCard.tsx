@@ -2259,7 +2259,7 @@ function VideoToolbar({
               </button>
 
               {showColumnMenu && (
-                <div className={`${darkMode ? "border-[#4A443B] bg-[#38332D]" : "border-[#E6DCC6] bg-[#FFFFFF]"} absolute right-0 top-12 z-40 max-h-[min(70vh,520px)] w-64 overflow-y-auto rounded-xl border p-2 shadow-xl`}>
+                <div className={`${darkMode ? "border-[#4A443B] bg-[#38332D]" : "border-[#E6DCC6] bg-[#FFFFFF]"} absolute right-0 top-12 z-40 max-h-100 w-64 overflow-y-auto rounded-xl border p-2 shadow-xl`}>
                   <p className={`${darkMode ? "text-[#B8B0A0]" : "text-[#5E5A52]"} px-2 pb-2 pt-1 text-[11px] font-bold `}>
                     الأعمدة الأساسية ثابتة (5)، والاختيار يضيف عمودين ليصبح الإجمالي 7
                   </p>
@@ -2329,7 +2329,7 @@ function VideoToolbar({
                     );
                   })}
                   <p className={`mt-2 border-t px-2 pt-2 text-[10px] ${darkMode ? "border-[#37322B] text-[#8F887A]" : "border-[#F0E8D6] text-[#766F63]"}`}>
-                    الحد الأقصى 7 أعمدة في الجدول (بما فيها اسم المنتج).
+                    الحد الأقصى 7 أعمدة إجمالًا، بما فيها اسم المنتج.
                   </p>
                 </div>
               )}
@@ -2339,13 +2339,13 @@ function VideoToolbar({
 
           {/* DATE FILTERS: BOTH */}
           <DateFilter
-            label="من التاريخ"
+            label="من تاريخ"
             value={dateFrom}
             onChange={onDateFromChange}
           />
 
           <DateFilter
-            label="إلى التاريخ"
+            label="إلى تاريخ"
             value={dateTo}
             onChange={onDateToChange}
           />
@@ -2365,7 +2365,7 @@ function VideoToolbar({
                   "
             >
               <Archive size={15} />
-              <span>{isArchiving ? "جارٍ الأرشفة..." : `أرشفة${selectedCount ? ` (${selectedCount})` : ""}`}</span>
+                {isArchiving ? "جاري الأرشفة..." : `أرشفة (${selectedCount})`}
             </button>
           )}
 
@@ -2744,7 +2744,6 @@ const VIDEO_TABLE_COLUMN_OPTIONS: {
   sortColumn?: SortColumn;
 }[] = [
   { key: "productName", label: "اسم المنتج", sortColumn: "ItemName" },
-  // { key: "code", label: "كود الفيديو", sortColumn: "Code" },
   { key: "item", label: "الصنف", sortColumn: "Item" },
   { key: "itemType", label: "نوع المنتج", sortColumn: "ItemType" },
   { key: "sector", label: "القطاع", sortColumn: "Sector" },

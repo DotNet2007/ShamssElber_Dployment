@@ -1319,7 +1319,7 @@ export default function Navbar() {
           ],
         },
         {
-          href: "/imagess",
+          href: "/images",
           label: "أرشيف الصور", englishLabel: "Photo Archive",
           icon: ImageIcon,
           active: isPathActive("/images"),
@@ -1342,7 +1342,7 @@ export default function Navbar() {
           active: isPathActive("/deacons"),
         },
         {
-          href: "/categoriess",
+          href: "/categories",
           label: "القوائم", englishLabel: "Categories",
           icon: FolderTree,
           active:
@@ -1350,7 +1350,7 @@ export default function Navbar() {
             isPathActive("/admin/dropdowns"),
           children: [
             {
-              href: "/categoriess",
+              href: "/categories",
               label: "كل القوائم", englishLabel: "All Categories",
               icon: FolderTree,
             },
@@ -1374,6 +1374,12 @@ export default function Navbar() {
               englishLabel: "Account",
               icon: Users,
               active: pathname === "/settings/account",
+            },
+            {
+              href: "/admin/storage",
+              label: "الإعدادات",
+              englishLabel: "Settings",
+              icon: Settings,
             },
             {
               href: "/admin/center-vision",
@@ -1423,12 +1429,12 @@ export default function Navbar() {
           ],
         },
         {
-          href: "/imagess",
+          href: "/images",
           label: "أرشيف الصور", englishLabel: "Photo Archive",
           icon: ImageIcon,
           active: isPathActive("/images"),
           children: [
-            { href: "/imagess", label: "صور", englishLabel: "Photos", icon: ImageIcon },
+            { href: "/images", label: "صور", englishLabel: "Photos", icon: ImageIcon },
             { href: "/images/project-files", label: "ملفات برامج التصميم", englishLabel: "Project Files", icon: ImageIcon },
             { href: "/images/library", label: "مكتبة الصور", englishLabel: "Image Library", icon: ImageIcon, },
           ],

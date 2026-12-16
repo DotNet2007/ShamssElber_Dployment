@@ -1681,6 +1681,8 @@ export function useAddAudio() {
   const [selectedSpeakerCode, setSelectedSpeakerCode] = useState<number[]>([]);
   const [channelName, setChannelName] = useState("");
 
+  const [contentWriter, setContentWriter] = useState("");
+
   // ==================================================
   // REPEATED
   // ==================================================
@@ -1914,6 +1916,7 @@ export function useAddAudio() {
     setContent3("");
     setContent4("");
     setContent5("");
+    setContentWriter("");
     setContentType("");
     setRemarks("");
 
@@ -2057,7 +2060,8 @@ export function useAddAudio() {
     formData.append("youtubeLink", youtubeLink.trim());
     formData.append("facebookLink", facebookLink.trim());
     formData.append("instagramLink", instagramLink.trim());
-    formData.append("soundcloudLink", soundcloudLink.trim());
+    formData.append("soundCloudLink", soundcloudLink.trim());
+    formData.append("contentWriter", contentWriter.trim());
 
     formData.append("content1", content1.trim());
     formData.append("content2", content2.trim());
@@ -2229,6 +2233,8 @@ export function useAddAudio() {
     setContent4,
     content5,
     setContent5,
+    contentWriter,
+    setContentWriter,
     contentType,
     setContentType,
     remarks,

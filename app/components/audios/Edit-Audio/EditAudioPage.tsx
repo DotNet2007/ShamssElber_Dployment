@@ -118,6 +118,8 @@ export default function EditAudioPage() {
     setFacebookLink,
     instagramLink,
     setInstagramLink,
+    soundcloudLink,
+    setSoundcloudLink,
 
     content1,
     setContent1,
@@ -129,6 +131,8 @@ export default function EditAudioPage() {
     setContent4,
     content5,
     setContent5,
+    contentWriter,
+    setContentWriter,
     remarks,
     setRemarks,
 
@@ -1262,6 +1266,18 @@ export default function EditAudioPage() {
               />
             </FormGroup>
 
+            <FormGroup label="كاتب المحتوى">
+              <InputWrapper icon={<Package size={16} />}>
+                <input
+                  type="text"
+                  value={contentWriter}
+                  onChange={(e) => setContentWriter(e.target.value)}
+                  placeholder="اسم كاتب المحتوى"
+                  className={inputClass}
+                />
+              </InputWrapper>
+            </FormGroup>
+
 
             {/* CONTENT TYPE */}
 
@@ -1293,7 +1309,7 @@ export default function EditAudioPage() {
           {/* SOCIAL LINKS */}
 
           <div className="mt-5">
-            <div className="grid grid-cols-4 gap-5 max-[1100px]:grid-cols-2 max-[600px]:grid-cols-1">
+            <div className="grid grid-cols-5 gap-5 max-[1100px]:grid-cols-3 max-[600px]:grid-cols-1">
               <FormGroup label="قناة / صفحة الرفع الرئيسية">
                 <SelectWrapper
                   isAdmin={isAdmin}
@@ -1357,17 +1373,34 @@ export default function EditAudioPage() {
                   />
                 </InputWrapper>
               </FormGroup>
+
+              <FormGroup label="رابط SoundCloud">
+                <InputWrapper icon={<Music2 size={16} />}>
+                  <input
+                    type="url"
+                    value={soundcloudLink}
+                    onChange={(e) => setSoundcloudLink(e.target.value)}
+                    placeholder="رابط SoundCloud"
+                    className={inputClass}
+                    disabled={isLocked}
+                  />
+                </InputWrapper>
+              </FormGroup>
+
             </div>
 
-            {youtubeLink.trim() &&
-              facebookLink.trim() &&
-              instagramLink.trim() && (
-                <div className="mt-4">
-                  <div className="mb-2 text-[11px] font-semibold text-[#766F63] dark:text-[#B8B0A0]">
-                    روابط النشر
-                  </div>
+                        
+            {(youtubeLink.trim() ||
+              facebookLink.trim() ||
+              instagramLink.trim() ||
+              soundcloudLink.trim()) && (
+              <div className="mt-4">
+                <div className="mb-2 text-[11px] font-semibold text-[#766F63] dark:text-[#B8B0A0]">
+                  روابط النشر
+                </div>
 
-                  <div className="grid grid-cols-3 gap-3 max-[600px]:grid-cols-1">
+                <div className="grid grid-cols-4 gap-3 max-[600px]:grid-cols-1">
+                  {youtubeLink.trim() && (
                     <a
                       href={youtubeLink}
                       target="_blank"
@@ -1377,7 +1410,9 @@ export default function EditAudioPage() {
                       <AudioLines size={15} />
                       فتح YouTube
                     </a>
+                  )}
 
+                  {facebookLink.trim() && (
                     <a
                       href={facebookLink}
                       target="_blank"
@@ -1387,7 +1422,9 @@ export default function EditAudioPage() {
                       <Share2 size={15} />
                       فتح Facebook
                     </a>
+                  )}
 
+                  {instagramLink.trim() && (
                     <a
                       href={instagramLink}
                       target="_blank"
@@ -1397,9 +1434,23 @@ export default function EditAudioPage() {
                       <Globe2 size={15} />
                       فتح Instagram
                     </a>
-                  </div>
+                  )}
+
+                  {soundcloudLink.trim() && (
+                    <a
+                      href={soundcloudLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex h-10 items-center justify-center gap-2 rounded-[9px] border border-orange-200 dark:border-orange-500/30 bg-white dark:bg-[#2E2A25] px-3 text-xs font-semibold text-orange-600 dark:text-orange-400 transition hover:bg-orange-50 dark:hover:bg-orange-500/10"
+                    >
+                      <Music2 size={15} />
+                      فتح SoundCloud
+                    </a>
+                  )}
                 </div>
-              )}
+              </div>
+            )}
+
           </div>
         </div>
       </section>
@@ -1858,7 +1909,7 @@ export default function EditAudioPage() {
                           className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-[#F7B83E]/50 px-3 py-2 text-[11px] font-semibold text-[#A96800] transition hover:bg-[#FFF6E0] dark:text-[#F7B83E] dark:hover:bg-[#38332D]"
                         >
                           <ExternalLink size={14} />
-                          مشاهدة في تبويب جديد
+                          مشاهدة  
                         </button>
                       </div>
                     ))}

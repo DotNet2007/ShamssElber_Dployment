@@ -171,6 +171,7 @@ export function useEditAudio() {
   const [content3, setContent3] = useState("");
   const [content4, setContent4] = useState("");
   const [content5, setContent5] = useState("");
+  const [contentWriter, setContentWriter] = useState("");
   const [contentType, setContentType] = useState("");
 
   // ==================================================
@@ -480,6 +481,7 @@ export function useEditAudio() {
       content3 !== String(original.Content3 ?? original.content3 ?? "") ||
       content4 !== String(original.Content4 ?? original.content4 ?? "") ||
       content5 !== String(original.Content5 ?? original.content5 ?? "") ||
+      contentWriter !== String(original.ContentWriter ?? original.contentWriter ?? "") ||
       isRepeated !== originalIsRepeated ||
       repeatType !== String(original.RepeatType ?? original.repeatType ?? "") ||
       youtubeLink !== (audio.YouTubeLink ?? "") ||
@@ -489,7 +491,7 @@ export function useEditAudio() {
       remarks !== (audio.Remarks ?? "") ||
       Boolean(audioFile) || ( serverFileName !== "" && serverFileName !== (audio.FileName ?? "") )
     );
-  }, [audio, initializedAudioCode, date, title, item, production1, production2, sector, productType, productName, productSerial, eventType, eventName, eventNameText, originalEventNameText, productionLine, sermonName, channelName, contentType, content1, content2, content3, content4, content5, isRepeated, repeatType, youtubeLink, facebookLink, instagramLink, soundcloudLink, audioFile, serverFileName, selectedSpeakerCode, remarks]);
+  }, [audio, initializedAudioCode, date, title, item, production1, production2, sector, productType, productName, productSerial, eventType, eventName, eventNameText, originalEventNameText, productionLine, sermonName, channelName, contentType, content1, content2, content3, content4, content5, contentWriter, isRepeated, repeatType, youtubeLink, facebookLink, instagramLink, soundcloudLink, audioFile, serverFileName, selectedSpeakerCode, remarks]);
 
 
   // ==================================================
@@ -635,6 +637,7 @@ export function useEditAudio() {
     setContent3( String(audioExtra.Content3 ?? audioExtra.content3 ?? "") );
     setContent4( String(audioExtra.Content4 ?? audioExtra.content4 ?? "") );
     setContent5( String(audioExtra.Content5 ?? audioExtra.content5 ?? "") );
+    setContentWriter(String(audioExtra.ContentWriter ?? audioExtra.contentWriter ?? ""));
 
     const existingDuration = audioExtra.Duration ?? audioExtra.duration;
 
@@ -1070,7 +1073,7 @@ export function useEditAudio() {
     if (youtubeLink.trim()) { formData.append("youtubeLink", youtubeLink.trim()); }
     if (facebookLink.trim()) { formData.append("facebookLink", facebookLink.trim()); }
     if (instagramLink.trim()) { formData.append("instagramLink", instagramLink.trim()); }
-    if (soundcloudLink.trim()) { formData.append("soundcloudLink", soundcloudLink.trim()); }
+    formData.append("soundCloudLink", soundcloudLink.trim());
 
     formData.append("channelName", channelName);
     formData.append("contentType", contentType);
@@ -1079,6 +1082,7 @@ export function useEditAudio() {
     formData.append("content3", content3);
     formData.append("content4", content4);
     formData.append("content5", content5);
+    formData.append("contentWriter", contentWriter.trim());
     formData.append("duration", audioDuration);
     formData.append("remarks", remarks);
 
@@ -1486,6 +1490,8 @@ export function useEditAudio() {
     setContent4,
     content5,
     setContent5,
+    contentWriter,
+    setContentWriter,
     contentType,
     setContentType,
 

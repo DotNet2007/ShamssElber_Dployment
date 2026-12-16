@@ -4,6 +4,8 @@ import { videosApi } from "../services/videos-api";
 import { audiosApi } from "../services/audios-api";
 import { motivationalPhrasesApi } from "../services/motivationalPhrases-api";
 import { centerVisionApi } from "../services/centerVision-api";
+import { imagesApi } from "../services/images-api";
+import { storageApi } from "../services/storage-api";
 
 
 
@@ -12,8 +14,10 @@ export const store = configureStore({
     [videosDropdownAPI.reducerPath]: videosDropdownAPI.reducer,
     [videosApi.reducerPath]: videosApi.reducer,
     [audiosApi.reducerPath]: audiosApi.reducer,
+    [imagesApi.reducerPath]: imagesApi.reducer,
     [motivationalPhrasesApi.reducerPath]: motivationalPhrasesApi.reducer,
     [centerVisionApi.reducerPath]: centerVisionApi.reducer,
+    [storageApi.reducerPath]: storageApi.reducer,
   },
 
   middleware: (getDefaultMiddleware) =>
@@ -21,8 +25,11 @@ export const store = configureStore({
       videosDropdownAPI.middleware,
       videosApi.middleware,
       audiosApi.middleware,
+      imagesApi.middleware,
       motivationalPhrasesApi.middleware,
-      centerVisionApi.middleware
+      centerVisionApi.middleware,
+      storageApi.middleware
+      
     ),
 });
 
