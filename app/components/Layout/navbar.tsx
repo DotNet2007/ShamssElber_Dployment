@@ -1125,6 +1125,8 @@ import {
   Settings,
   Eye,
   MessageSquareQuote,
+  // UserPlus,
+  Users2Icon,
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
@@ -1394,6 +1396,20 @@ export default function Navbar() {
               englishLabel: "Motivational Phrases",
               icon: MessageSquareQuote,
               active: pathname.startsWith("/admin/motivational-phrases"),
+            },
+            // {
+            //   href: "/admin/users/add",
+            //   label: "إضافة مستخدم",
+            //   englishLabel: "Add User",
+            //   icon: UserPlus,
+            //   active: pathname.startsWith("/admin/users/add"),
+            // },
+            {
+              href: "/admin/users",
+              label: "المستخدم",
+              englishLabel: "Users",
+              icon: Users2Icon,
+              active: pathname.startsWith("/admin/users"),
             },
           ],
         },

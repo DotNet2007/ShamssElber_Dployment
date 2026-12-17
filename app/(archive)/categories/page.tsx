@@ -1,31 +1,7 @@
-
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-
-import {
-  Package,
-  Building2,
-  Factory,
-  Layers3,
-  Languages,
-  Boxes,
-  CalendarDays,
-  GitBranch,
-  ListOrdered,
-  Music2,
-  Mic2,
-  Radio,
-  FileText,
-  ArrowLeft,
-  Settings2,
-  ChevronLeft,
-  Home,
-} from "lucide-react";
-
-import { useAuth } from "@/app/context/AuthContext";
+import { Package, Building2, Factory, Layers3, Languages, Boxes, CalendarDays, GitBranch, ListOrdered, Music2, Mic2, Radio, FileText, ArrowLeft, Settings2, ChevronLeft, Home, } from "lucide-react";
 import { useSavedTheme } from "@/app/components/Layout/navbar";
 
 // =========================================
@@ -113,39 +89,19 @@ const dropdownCards = [
   },
   {
     title: "أنواع المحتوى",
-    description: "إدارة أنواع المحتوى وتصنيفاته",
+    description: "إدارة أنواع المحتوى وتصنيفه",
     href: "/categories/content-types",
     icon: FileText,
   },
 ];
 
+
 // =========================================
-// MAIN COMPONENT
+// PAGE CONTENT
 // =========================================
 
-export default function DropdownManagementPage() {
-  const { user, isLoading, isAuthenticated } = useAuth();
-
+export default function DropdownManagementContent() {
   const darkMode = useSavedTheme();
-
-  const router = useRouter();
-
-  // =========================================
-  // AUTHENTICATION & PERMISSIONS
-  // =========================================
-
-  useEffect(() => {
-    if (isLoading) return;
-
-    if (!isAuthenticated) {
-      router.replace("/sign-in");
-      return;
-    }
-
-    if (user?.isAdmin !== true) {
-      router.replace("/");
-    }
-  }, [isLoading, isAuthenticated, user, router]);
 
   // =========================================
   // THEME COLORS
@@ -159,43 +115,7 @@ export default function DropdownManagementPage() {
   const headingColor = darkMode ? "#FAF6EC" : "#363636";
   const mutedColor = darkMode ? "#A69D8D" : "#766F63";
 
-  const accentColor = "#F7B83E";
   const iconColor = darkMode ? "#F7B83E" : "#C77A00";
-
-  // =========================================
-  // LOADING
-  // =========================================
-
-  if (isLoading) {
-    return (
-      <main
-        dir="rtl"
-        className="flex min-h-[calc(100vh-74px)] items-center justify-center"
-        style={{ backgroundColor: pageBg }}
-      >
-        <div className="flex flex-col items-center gap-4">
-          <div
-            className="h-11 w-11 animate-spin rounded-full border-[3px]"
-            style={{
-              borderColor,
-              borderTopColor: accentColor,
-            }}
-          />
-
-          <p
-            className="text-sm font-medium"
-            style={{ color: mutedColor }}
-          >
-            جاري التحقق من الصلاحيات...
-          </p>
-        </div>
-      </main>
-    );
-  }
-
-  if (!isAuthenticated || user?.isAdmin !== true) {
-    return null;
-  }
 
   // =========================================
   // MAIN PAGE
@@ -209,106 +129,51 @@ export default function DropdownManagementPage() {
     >
       <div className="mx-auto w-full px-4 py-8 sm:px-6 lg:py-10">
 
-        {/* =====================================
-            PAGE HEADER
-        ===================================== */}
+        {/* PAGE HEADER */}
 
         <div className="mb-8 flex items-center justify-between gap-3">
 
           {/* Breadcrumb */}
 
-          <nav
-            aria-label="مسار التنقل"
-            className="flex flex-wrap items-center gap-2 text-sm"
-          >
-            <Link
-              href="/"
-              className={`
-                flex items-center gap-2
-                transition-colors duration-200
-                ${
-                  darkMode
-                    ? "text-[#B8B0A0] hover:text-[#F7B83E]"
-                    : "text-[#766F63] hover:text-[#9A5B00]"
-                }
-              `}
-            >
+          <nav aria-label="مسار التنقل" className="flex flex-wrap items-center gap-2 text-sm" >
+            <Link href="/" className={` flex items-center gap-2 transition-colors duration-200 ${ darkMode ? "text-[#B8B0A0] hover:text-[#F7B83E]" : "text-[#766F63] hover:text-[#9A5B00]" } `}>
               <Home size={16} strokeWidth={1.8} />
               <span>الرئيسية</span>
             </Link>
 
-            <ChevronLeft
-              size={16}
-              className={
-                darkMode
-                  ? "text-[#8F887A]"
-                  : "text-[#C9BFAE]"
-              }
-            />
+            <ChevronLeft size={16} className={ darkMode ? "text-[#8F887A]" : "text-[#C9BFAE]" } />
 
-            <span
-              aria-current="page"
-              className="font-bold"
-              style={{
-                color: darkMode ? "#F7D75A" : "#9A5B00",
-              }}
-            >
+            <span aria-current="page" className="font-bold" style={{ color: darkMode ? "#F7D75A" : "#9A5B00", }} >
               إدارة قوائم الاختيارات
             </span>
           </nav>
 
           {/* System Badge */}
 
-          <div
-            className="
-              flex shrink-0 items-center gap-2
-              rounded-full border px-4 py-2
-              text-xs font-semibold
-            "
-            style={{
-              backgroundColor: sectionBg,
-              color: iconColor,
-              borderColor,
-            }}
-          >
+          <div className=" flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold " style={{ backgroundColor: sectionBg, color: iconColor, borderColor, }} >
             <Settings2 size={15} />
             <span>إدارة النظام</span>
           </div>
-
         </div>
 
-        {/* =====================================
-            SECTION TITLE
-        ===================================== */}
+        {/* SECTION TITLE */}
 
         <div className="mb-6">
-          <h2
-            className="text-lg font-bold"
-            style={{ color: headingColor }}
-          >
+
+          <h2 className="text-lg font-bold" style={{ color: headingColor }} >
             القوائم الأساسية
           </h2>
 
-          <p
-            className="mt-1 text-xs leading-6"
-            style={{ color: mutedColor }}
-          >
+          <p className="mt-1 text-xs leading-6" style={{ color: mutedColor }} >
             اختر القسم المطلوب لإدارة بياناته وتحديثها
           </p>
+
         </div>
 
-        {/* =====================================
-            DROPDOWN CARDS
-        ===================================== */}
+        {/* DROPDOWN CARDS */}
 
-        <div
-          className="
-            grid grid-cols-1 gap-4
-            sm:grid-cols-2
-            lg:grid-cols-3
-            xl:grid-cols-4
-          "
-        >
+        <div className=" grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ">
+          
           {dropdownCards.map((card, index) => {
             const Icon = card.icon;
 
@@ -335,7 +200,6 @@ export default function DropdownManagementPage() {
                     : "0 3px 14px rgba(80,60,20,0.035)",
                 }}
               >
-
                 {/* Decorative Background */}
 
                 <div
@@ -433,12 +297,10 @@ export default function DropdownManagementPage() {
                     <ArrowLeft size={16} />
                   </div>
                 </div>
-
               </Link>
             );
           })}
         </div>
-
       </div>
     </main>
   );

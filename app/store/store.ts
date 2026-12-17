@@ -6,6 +6,7 @@ import { motivationalPhrasesApi } from "../services/motivationalPhrases-api";
 import { centerVisionApi } from "../services/centerVision-api";
 import { imagesApi } from "../services/images-api";
 import { storageApi } from "../services/storage-api";
+import { usersApi } from "../services/users-api";
 
 
 
@@ -18,6 +19,7 @@ export const store = configureStore({
     [motivationalPhrasesApi.reducerPath]: motivationalPhrasesApi.reducer,
     [centerVisionApi.reducerPath]: centerVisionApi.reducer,
     [storageApi.reducerPath]: storageApi.reducer,
+    [usersApi.reducerPath]: usersApi.reducer,
   },
 
   middleware: (getDefaultMiddleware) =>
@@ -28,7 +30,8 @@ export const store = configureStore({
       imagesApi.middleware,
       motivationalPhrasesApi.middleware,
       centerVisionApi.middleware,
-      storageApi.middleware
+      storageApi.middleware,
+      usersApi.middleware,
       
     ),
 });

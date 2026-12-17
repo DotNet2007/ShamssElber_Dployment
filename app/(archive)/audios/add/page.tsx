@@ -1,5 +1,10 @@
 import AddAudioPage from "@/app/components/audios/Add-Audio/AddAudioPage";
+import AdminEmployeeGuard from "@/app/components/admin/AdminEmployeeGuard";
 
 export default function Page() {
-  return <AddAudioPage/>;
+  return (
+    <AdminEmployeeGuard>
+      <AddAudioPage />
+    </AdminEmployeeGuard>
+  );
 }

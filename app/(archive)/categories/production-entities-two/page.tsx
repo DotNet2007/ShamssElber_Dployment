@@ -167,7 +167,6 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import {
@@ -192,9 +191,7 @@ import { useAuth } from "@/app/context/AuthContext";
 import { useSavedTheme } from "@/app/components/Layout/navbar";
 
 export default function ProductEntityTwoAdminPage() {
-  const router = useRouter();
-
-  const { user, isLoading, isAuthenticated } = useAuth();
+  const { isLoading } = useAuth();
 
   const darkMode = useSavedTheme();
 
@@ -235,22 +232,6 @@ export default function ProductEntityTwoAdminPage() {
   const accentColor = "#F7B83E";
   const iconColor = darkMode ? "#F7B83E" : "#C77A00";
 
-  // =========================================
-  // AUTHENTICATION & PERMISSIONS
-  // =========================================
-
-  useEffect(() => {
-    if (isLoading) return;
-
-    if (!isAuthenticated) {
-      router.replace("/sign-in");
-      return;
-    }
-
-    if (user?.isAdmin !== true) {
-      router.replace("/");
-    }
-  }, [isLoading, isAuthenticated, user, router]);
 
   // =========================================
   // API ERROR HANDLING
@@ -258,9 +239,6 @@ export default function ProductEntityTwoAdminPage() {
 
   useEffect(() => {
     if (
-      !isLoading &&
-      isAuthenticated &&
-      user?.isAdmin === true &&
       productEntitiesTwoIsError
     ) {
       toast.error(
@@ -269,9 +247,6 @@ export default function ProductEntityTwoAdminPage() {
     }
   }, [
     productEntitiesTwoIsError,
-    isLoading,
-    isAuthenticated,
-    user?.isAdmin,
   ]);
 
   // =========================================
@@ -408,10 +383,6 @@ export default function ProductEntityTwoAdminPage() {
         </div>
       </main>
     );
-  }
-
-  if (!isAuthenticated || user?.isAdmin !== true) {
-    return null;
   }
 
   // =========================================
