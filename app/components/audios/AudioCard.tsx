@@ -1641,7 +1641,7 @@ function getAudioReviewColumnValue(
     case "sector":
       return value(row.Sector);
     case "itemType":
-      return value(row.ItemType, row.ProductType);
+      return value(row.Item_Type);
     case "eventType":
       return value(row.Event_Type, row.EventType);
     case "productionLine":
