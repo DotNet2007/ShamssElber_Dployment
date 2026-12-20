@@ -249,6 +249,14 @@ export function useEditAudio() {
       entry.DescA?.trim() === "ليتورجيات وخدمات"
   );
 
+  const isRadio = productEntitiesOne.some(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (entry: any) =>
+      String(entry.Code) === String(production1) &&
+      entry.DescA?.trim() === "راديو"
+  );
+
+
   const { data: sermons = [], isLoading: sermonsIsLoading, refetch: refetchSermons } = useGetSermonsQuery();
   const { data: speakers = [], isLoading: speakersIsLoading, refetch: refetchSpeakers } = useGetSpeakersQuery();
   const { data: events = [], isLoading: eventsIsLoading, isFetching: eventsIsFetching, refetch: refetchEvents } = useGetEventsQuery();
@@ -317,6 +325,13 @@ export function useEditAudio() {
   const [item, setItem] = useState("");
   const [productName, setProductName] = useState("");
   const [productSerial, setProductSerial] = useState("");
+
+  const isBrokenWord = itemsType.some(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (entry: any) =>
+      String(entry.Code) === String(productType) &&
+      entry.DescA?.trim() === "كلمة متقطعة"
+  );
 
   // ==================================================
   // EVENT
@@ -1509,6 +1524,7 @@ export function useEditAudio() {
     productionLine,
     setProductionLine,
     isLiturgiesServices,
+    isRadio,
 
     // Sector / Translation
     sector,
@@ -1581,6 +1597,7 @@ export function useEditAudio() {
     // Product
     productType,
     setProductType,
+    isBrokenWord,
     item,
     setItem,
     productName,

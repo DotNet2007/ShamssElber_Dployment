@@ -220,6 +220,8 @@ export default function EditAudioPage() {
     productType,
     setProductType,
 
+    isBrokenWord,
+
     item,
     setItem,
 
@@ -249,6 +251,7 @@ export default function EditAudioPage() {
     productionLine,
     setProductionLine,
     isLiturgiesServices,
+    isRadio,
 
     selectedSpeakerCode,
     setSelectedSpeakerCode,
@@ -941,31 +944,33 @@ export default function EditAudioPage() {
 
             {/* PRODUCTION LINE */}
 
-            <FormGroup label="خط الانتاج">
-              <SelectWrapper
-                isAdmin={isAdmin}
-                icon={<Workflow size={16} />}
-                onAdd={() => openAddModal("productionLine")}
-                disabled={isLocked || productionLinesIsLoading}
-              >
-                <select
-                  value={productionLine}
-                  onChange={(e) => setProductionLine(e.target.value)}
-                  className={selectClass}
+            {isRadio && (
+              <FormGroup label="خط الانتاج">
+                <SelectWrapper
+                  isAdmin={isAdmin}
+                  icon={<Workflow size={16} />}
+                  onAdd={() => openAddModal("productionLine")}
                   disabled={isLocked || productionLinesIsLoading}
                 >
-                  <option value="">
-                    {productionLinesIsLoading ? "جاري تحميل خطوط الانتاج..." : "اختر خط إنتاج"}
-                  </option>
-
-                  {productionLines.map((line) => (
-                    <option key={line.Code} value={line.Code}>
-                      {line.DescA}
+                  <select
+                    value={productionLine}
+                    onChange={(e) => setProductionLine(e.target.value)}
+                    className={selectClass}
+                    disabled={isLocked || productionLinesIsLoading}
+                  >
+                    <option value="">
+                      {productionLinesIsLoading ? "جاري تحميل خطوط الانتاج..." : "اختر خط إنتاج"}
                     </option>
-                  ))}
-                </select>
-              </SelectWrapper>
-            </FormGroup>
+
+                    {productionLines.map((line) => (
+                      <option key={line.Code} value={line.Code}>
+                        {line.DescA}
+                      </option>
+                    ))}
+                  </select>
+                </SelectWrapper>
+              </FormGroup>
+            )}
 
             {/* PRODUCT NAME */}
 
@@ -1227,30 +1232,33 @@ export default function EditAudioPage() {
 
             {/* SERMON */}
 
-            <FormGroup label="مصدر التقطيع">
-              <SelectWrapper
-                isAdmin={isAdmin}
-                icon={<Music2 size={16} />}
-                onAdd={() => openAddModal("sermon")}
-              >
-                <select
-                  value={sermonName}
-                  onChange={(e) => setSermonName(e.target.value)}
-                  className={selectClass}
-                  disabled={sermonsIsLoading}
+            {isBrokenWord && (
+              <FormGroup label="مصدر التقطيع">
+                <SelectWrapper
+                  isAdmin={isAdmin}
+                  icon={<Music2 size={16} />}
+                  onAdd={() => openAddModal("sermon")}
                 >
-                  <option value="">
-                    {sermonsIsLoading ? "جاري تحميل مصادر التقطيع..." : "اختر مصدر التقطيع"}
-                  </option>
-
-                  {sermons.map((entry) => (
-                    <option key={entry.Code} value={entry.Code}>
-                      {entry.DescA}
+                  <select
+                    value={sermonName}
+                    onChange={(e) => setSermonName(e.target.value)}
+                    className={selectClass}
+                    disabled={sermonsIsLoading}
+                  >
+                    <option value="">
+                      {sermonsIsLoading ? "جاري تحميل مصادر التقطيع..." : "اختر مصدر التقطيع"}
                     </option>
-                  ))}
-                </select>
-              </SelectWrapper>
-            </FormGroup>
+
+                    {sermons.map((entry) => (
+                      <option key={entry.Code} value={entry.Code}>
+                        {entry.DescA}
+                      </option>
+                    ))}
+                  </select>
+                </SelectWrapper>
+              </FormGroup>
+            )}
+
 
             {/* SPEAKER */}
 
@@ -1266,17 +1274,19 @@ export default function EditAudioPage() {
               />
             </FormGroup>
 
-            <FormGroup label="كاتب المحتوى">
-              <InputWrapper icon={<Package size={16} />}>
-                <input
-                  type="text"
-                  value={contentWriter}
-                  onChange={(e) => setContentWriter(e.target.value)}
-                  placeholder="اسم كاتب المحتوى"
-                  className={inputClass}
-                />
-              </InputWrapper>
-            </FormGroup>
+            {isRadio && (
+              <FormGroup label="كاتب المحتوى">
+                <InputWrapper icon={<Package size={16} />}>
+                  <input
+                    type="text"
+                    value={contentWriter}
+                    onChange={(e) => setContentWriter(e.target.value)}
+                    placeholder="اسم كاتب المحتوى"
+                    className={inputClass}
+                  />
+                </InputWrapper>
+              </FormGroup>
+            )}
 
 
             {/* CONTENT TYPE */}

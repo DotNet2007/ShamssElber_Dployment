@@ -41,7 +41,7 @@ import {
 
 // import SpeakersSelector from "../../ui/SpeakersSelector";
 import AddItemModal from "@/app/(archive)/videos/add/AddItemModal";
-import { formatFileSize, formatServerDate } from "@/app/helpers/videoHelper";
+import { countWords, formatFileSize, formatServerDate } from "@/app/helpers/videoHelper";
 import { getArabicDayName } from "@/app/helpers/getArabicDayName";
 import { useRef } from "react";
 import SpeakersSelector from "../../ui/SpeakersSelector";
@@ -164,6 +164,7 @@ export default function AddAudioPage() {
     // Product
     productType,
     setProductType,
+    isBrokenWord,
     item,
     setItem,
     productName,
@@ -180,6 +181,7 @@ export default function AddAudioPage() {
     setProductionLine,
 
     isLiturgiesServices,
+    isRadio,
 
     // Sector 
     sector,
@@ -645,30 +647,33 @@ export default function AddAudioPage() {
 
             {/* PRODUCTION LINE */}
 
-            <FormGroup label="خط الانتاج">
-              <SelectWrapper
-                isAdmin={isAdmin}
-                icon={<Workflow size={16} />}
-                onAdd={() => openAddModal("productionLine")}
-              >
-                <select
-                  value={productionLine}
-                  onChange={(e) => setProductionLine(e.target.value)}
-                  className={selectClass}
-                  disabled={productionLinesIsLoading}
+            {isRadio && (
+              <FormGroup label="خط الانتاج">
+                <SelectWrapper
+                  isAdmin={isAdmin}
+                  icon={<Workflow size={16} />}
+                  onAdd={() => openAddModal("productionLine")}
                 >
-                  <option value="">
-                    {productionLinesIsLoading ? "جاري تحميل خطوط الانتاج..." : "اختر خط انتاج"}
-                  </option>
-
-                  {productionLines.map((entry: any) => (
-                    <option key={entry.Code} value={entry.Code}>
-                      {entry.DescA}
+                  <select
+                    value={productionLine}
+                    onChange={(e) => setProductionLine(e.target.value)}
+                    className={selectClass}
+                    disabled={productionLinesIsLoading}
+                  >
+                    <option value="">
+                      {productionLinesIsLoading ? "جاري تحميل خطوط الانتاج..." : "اختر خط انتاج"}
                     </option>
-                  ))}
-                </select>
-              </SelectWrapper>
-            </FormGroup>
+
+                    {productionLines.map((entry: any) => (
+                      <option key={entry.Code} value={entry.Code}>
+                        {entry.DescA}
+                      </option>
+                    ))}
+                  </select>
+                </SelectWrapper>
+              </FormGroup>
+            )}
+
 
             {/* PRODUCT NAME */}
 
@@ -876,30 +881,32 @@ export default function AddAudioPage() {
 
             {/* SERMON */}
 
-            <FormGroup label="مصدر التقطيع">
-              <SelectWrapper
-                isAdmin={isAdmin}
-                icon={<Music2 size={16} />}
-                onAdd={() => openAddModal("sermon")}
-              >
-                <select
-                  value={sermonName}
-                  onChange={(e) => setSermonName(e.target.value)}
-                  className={selectClass}
-                  disabled={sermonsIsLoading}
+            {isBrokenWord && (
+              <FormGroup label="مصدر التقطيع">
+                <SelectWrapper
+                  isAdmin={isAdmin}
+                  icon={<Music2 size={16} />}
+                  onAdd={() => openAddModal("sermon")}
                 >
-                  <option value="">
-                    {sermonsIsLoading ? "جاري تحميل مصادر التقطيع..." : "اختر مصدر التقطيع"}
-                  </option>
-
-                  {sermons.map((entry: any) => (
-                    <option key={entry.Code} value={entry.Code}>
-                      {entry.DescA}
+                  <select
+                    value={sermonName}
+                    onChange={(e) => setSermonName(e.target.value)}
+                    className={selectClass}
+                    disabled={sermonsIsLoading}
+                  >
+                    <option value="">
+                      {sermonsIsLoading ? "جاري تحميل مصادر التقطيع..." : "اختر مصدر التقطيع"}
                     </option>
-                  ))}
-                </select>
-              </SelectWrapper>
-            </FormGroup>
+
+                    {sermons.map((entry) => (
+                      <option key={entry.Code} value={entry.Code}>
+                        {entry.DescA}
+                      </option>
+                    ))}
+                  </select>
+                </SelectWrapper>
+              </FormGroup>
+            )}
 
             {/* SPEAKERS */}
 
@@ -915,17 +922,20 @@ export default function AddAudioPage() {
               />
             </FormGroup>
 
-            <FormGroup label="كاتب المحتوى">
-              <InputWrapper icon={<Package size={16} />}>
-                <input
-                  type="text"
-                  value={contentWriter}
-                  onChange={(e) => setContentWriter(e.target.value)}
-                  placeholder="اسم كاتب المحتوى"
-                  className={inputClass}
-                />
-              </InputWrapper>
-            </FormGroup>
+            {isRadio && (
+              <FormGroup label="كاتب المحتوى">
+                <InputWrapper icon={<Package size={16} />}>
+                  <input
+                    type="text"
+                    value={contentWriter}
+                    onChange={(e) => setContentWriter(e.target.value)}
+                    placeholder="اسم كاتب المحتوى"
+                    className={inputClass}
+                  />
+                </InputWrapper>
+              </FormGroup>
+            )}
+
 
             {/* CONTENT TYPE */}
 
@@ -1124,7 +1134,11 @@ export default function AddAudioPage() {
                   <input
                     type="text"
                     value={field.value}
-                    onChange={(e) => field.setter(e.target.value)}
+                    onChange={(e) => { 
+                      if (countWords(e.target.value) <= 2) {
+                        field.setter(e.target.value);
+                      }
+                    }}
                     placeholder={field.label}
                     className={inputClass}
                   />

@@ -1638,6 +1638,13 @@ export function useAddAudio() {
   const [productName, setProductName] = useState("");
   const [productSerial, setProductSerial] = useState("");
 
+  const isBrokenWord = itemsType.some(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (entry: any) =>
+      String(entry.Code) === String(productType) &&
+      entry.DescA?.trim() === "كلمة متقطعة"
+  );
+
   // ==================================================
   // PRODUCTION
   // ==================================================
@@ -1651,6 +1658,13 @@ export function useAddAudio() {
     (entry: any) =>
       String(entry.Code) === String(production1) &&
       entry.DescA?.trim() === "ليتورجيات وخدمات"
+  );
+
+  const isRadio = productEntitiesOne.some(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (entry: any) =>
+      String(entry.Code) === String(production1) &&
+      entry.DescA?.trim() === "راديو"
   );
 
   // ==================================================
@@ -2305,6 +2319,7 @@ export function useAddAudio() {
     setProductName,
     productSerial,
     setProductSerial,
+    isBrokenWord,
 
     // Production
     production1,
@@ -2315,6 +2330,7 @@ export function useAddAudio() {
     setProductionLine,
 
     isLiturgiesServices,
+    isRadio,
 
     // Sector 
     sector,
