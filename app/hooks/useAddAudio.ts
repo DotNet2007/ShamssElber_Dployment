@@ -1995,6 +1995,27 @@ export function useAddAudio() {
       return;
     }
 
+    if (isRadio && !productionLine && !contentWriter) {
+      toast.error("من فضلك اختر خط الانتاج وادخل كاتب المحتوي");
+      return;
+    }
+
+    if (isRadio && !productionLine) {
+      toast.error("يجب اختيار خط الانتاج");
+      return;
+    }
+
+    if (isRadio && !contentWriter) {
+      toast.error("من فضلك ادخل كاتب المحتوي");
+      return;
+    }
+
+    if (isBrokenWord && !sermonName) {
+      toast.error("يجب اختيار مصدر التقطبع");
+      return;
+    }
+
+
     // ==================================================
     // CHECK DUPLICATES BEFORE CREATING THE AUDIO
     // eventCode is the selected event's numeric Code; it is optional.

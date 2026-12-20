@@ -1010,6 +1010,27 @@ export function useEditAudio() {
       return;
     }
 
+    if (isRadio && !productionLine && !contentWriter) {
+      toast.error("من فضلك اختر خط الانتاج وادخل كاتب المحتوي");
+      return;
+    }
+
+    if (isRadio && !productionLine) {
+      toast.error("يجب اختيار خط الانتاج");
+      return;
+    }
+
+    if (isRadio && !contentWriter) {
+      toast.error("من فضلك ادخل كاتب المحتوي");
+      return;
+    }
+
+    if (isBrokenWord && !sermonName) {
+      toast.error("يجب اختيار مصدر التقطبع");
+      return;
+    }
+    
+
     // ==================================================
     // CHECK DUPLICATES BEFORE UPDATING THE AUDIO
     // Event is optional. Send an empty eventName if none is selected.

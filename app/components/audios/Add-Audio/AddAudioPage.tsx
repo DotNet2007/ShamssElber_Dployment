@@ -648,7 +648,7 @@ export default function AddAudioPage() {
             {/* PRODUCTION LINE */}
 
             {isRadio && (
-              <FormGroup label="خط الانتاج">
+              <FormGroup label="خط الانتاج" required>
                 <SelectWrapper
                   isAdmin={isAdmin}
                   icon={<Workflow size={16} />}
@@ -882,7 +882,7 @@ export default function AddAudioPage() {
             {/* SERMON */}
 
             {isBrokenWord && (
-              <FormGroup label="مصدر التقطيع">
+              <FormGroup label="مصدر التقطيع" required>
                 <SelectWrapper
                   isAdmin={isAdmin}
                   icon={<Music2 size={16} />}
@@ -923,7 +923,7 @@ export default function AddAudioPage() {
             </FormGroup>
 
             {isRadio && (
-              <FormGroup label="كاتب المحتوى">
+              <FormGroup label="كاتب المحتوى" required>
                 <InputWrapper icon={<Package size={16} />}>
                   <input
                     type="text"
