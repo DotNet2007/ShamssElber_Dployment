@@ -7,6 +7,7 @@ import { centerVisionApi } from "../services/centerVision-api";
 import { imagesApi } from "../services/images-api";
 import { storageApi } from "../services/storage-api";
 import { usersApi } from "../services/users-api";
+import { btsApi } from "../services/bts-api";
 
 
 
@@ -20,6 +21,7 @@ export const store = configureStore({
     [centerVisionApi.reducerPath]: centerVisionApi.reducer,
     [storageApi.reducerPath]: storageApi.reducer,
     [usersApi.reducerPath]: usersApi.reducer,
+    [btsApi.reducerPath]: btsApi.reducer
   },
 
   middleware: (getDefaultMiddleware) =>
@@ -32,6 +34,7 @@ export const store = configureStore({
       centerVisionApi.middleware,
       storageApi.middleware,
       usersApi.middleware,
+      btsApi.middleware
       
     ),
 });

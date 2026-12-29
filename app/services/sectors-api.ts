@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 export const videosDropdownAPI = createApi({
@@ -499,6 +500,22 @@ export const videosDropdownAPI = createApi({
     }),
 
 
+    // =====================================================
+    // IEMS COVERAGES
+    // =====================================================
+
+    getItemCoverages: builder.query<any[], void>({
+      query: () => "/api/dropdown/item-coverages",
+    }),
+
+    // --------------------------------------------------
+    // ACTIVE CAMERAS
+    // --------------------------------------------------
+
+    getCameras: builder.query<any[], void>({
+      query: () => "/api/dropdown/cameras",
+    }),
+
   }),
 });
 
@@ -523,6 +540,8 @@ export const {
   useGetTranslationsQuery,
   useGetContentTypesQuery,
   useGetSermonsQuery,
+  useGetItemCoveragesQuery,
+  useGetCamerasQuery,
 
   // POST
   useAddProductEntityOneMutation,
