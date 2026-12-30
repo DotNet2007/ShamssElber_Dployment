@@ -175,6 +175,10 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
 import { baseQueryWithAuthHandling } from "./baseQuery";
 
+// --------------------------------------------------
+// TYPES
+// --------------------------------------------------
+
 export interface BtsCamera {
   Code: number;
   DescA: string;
@@ -186,6 +190,12 @@ export interface BtsCameraSlotInput {
   cameraId: number | null;
 }
 
+export interface UpdateBtsCameraSlotInput {
+  Code?: number;
+  slotNumber: number;
+  cameraId: number | null;
+}
+
 export interface CreateBtsDraftPayload {
   TDate: string;
   ItemType_Code: number | null;
@@ -193,6 +203,15 @@ export interface CreateBtsDraftPayload {
   ItemCoverage_Code: number | null;
   Remarks: string | null;
   cameraSlots: BtsCameraSlotInput[];
+}
+
+export interface UpdateBtsDraftPayload {
+  TDate: string;
+  ItemType_Code: number | null;
+  ItemName_Code: number | null;
+  ItemCoverage_Code: number | null;
+  Remarks: string | null;
+  cameraSlots: UpdateBtsCameraSlotInput[];
 }
 
 export interface BtsVideoFile {
@@ -220,13 +239,31 @@ export interface BtsRecord {
   ItemType_Code: number | null;
   ItemName_Code: number | null;
   ItemCoverage_Code: number | null;
-  Item_Type?: { Code: number; DescA: string } | null;
-  Item_Name?: { Code: number; ItemName?: string; DescA?: string } | null;
-  ItemCoverage?: { Code: number; DescA: string } | null;
+
+  Item_Type?: {
+    Code: number;
+    DescA: string;
+  } | null;
+
+  Item_Name?: {
+    Code: number;
+    ItemName?: string;
+    DescA?: string;
+  } | null;
+
+  ItemCoverage?: {
+    Code: number;
+    DescA: string;
+  } | null;
+
   Remarks: string | null;
   RecordStatus: "DRAFT" | "SUBMITTED" | string;
   cameras: BtsCameraSlot[];
-  Employee?: { Code: number; DescA?: string } | null;
+
+  Employee?: {
+    Code: number;
+    DescA?: string;
+  } | null;
 }
 
 export interface BtsPagination {
@@ -275,63 +312,178 @@ interface UploadBtsVideosPayload {
   files: File[];
 }
 
+// --------------------------------------------------
+// API
+// --------------------------------------------------
+
 export const btsApi = createApi({
   reducerPath: "btsApi",
   baseQuery: baseQueryWithAuthHandling,
+
   tagTypes: ["BTS"],
+
   endpoints: (builder) => ({
+    // ----------------------------------------------
+    // LIST
+    // ----------------------------------------------
+
     getAllBts: builder.query<BtsListResponse, BtsListParams>({
-      query: (params) => ({ url: "/api/bts/", params }),
+      query: (params) => ({
+        url: "/api/bts/",
+        params,
+      }),
+
       providesTags: (result) => [
         { type: "BTS", id: "LIST" },
-        ...(result?.data ?? []).map(({ Code }) => ({ type: "BTS" as const, id: Code })),
+        ...(result?.data ?? []).map(({ Code }) => ({
+          type: "BTS" as const,
+          id: Code,
+        })),
       ],
     }),
 
     getMyBts: builder.query<BtsListResponse, BtsListParams>({
-      query: (params) => ({ url: "/api/bts/my", params }),
+      query: (params) => ({
+        url: "/api/bts/my",
+        params,
+      }),
+
       providesTags: (result) => [
         { type: "BTS", id: "MY_LIST" },
-        ...(result?.data ?? []).map(({ Code }) => ({ type: "BTS" as const, id: Code })),
+        ...(result?.data ?? []).map(({ Code }) => ({
+          type: "BTS" as const,
+          id: Code,
+        })),
       ],
     }),
 
     getSubmittedBts: builder.query<BtsListResponse, BtsListParams>({
-      query: (params) => ({ url: "/api/bts/submitted", params }),
+      query: (params) => ({
+        url: "/api/bts/submitted",
+        params,
+      }),
+
       providesTags: (result) => [
         { type: "BTS", id: "SUBMITTED_LIST" },
-        ...(result?.data ?? []).map(({ Code }) => ({ type: "BTS" as const, id: Code })),
+        ...(result?.data ?? []).map(({ Code }) => ({
+          type: "BTS" as const,
+          id: Code,
+        })),
       ],
     }),
 
-    createBtsDraft: builder.mutation<ApiResponse<BtsRecord>, CreateBtsDraftPayload>({
-      query: (body) => ({ url: "/api/bts/draft", method: "POST", body }),
-      invalidatesTags: [{ type: "BTS", id: "LIST" }, { type: "BTS", id: "MY_LIST" }],
+    // ----------------------------------------------
+    // DETAILS
+    // ----------------------------------------------
+
+    getBtsByCode: builder.query<ApiResponse<BtsRecord>, number>({
+      query: (code) => ({
+        url: `/api/bts/${code}`,
+        method: "GET",
+      }),
+
+      providesTags: (_result, _error, code) => [
+        { type: "BTS", id: code },
+      ],
     }),
 
+    // ----------------------------------------------
+    // CREATE
+    // ----------------------------------------------
+
+    createBtsDraft: builder.mutation<
+      ApiResponse<BtsRecord>,
+      CreateBtsDraftPayload
+    >({
+      query: (body) => ({
+        url: "/api/bts/draft",
+        method: "POST",
+        body,
+      }),
+
+      invalidatesTags: [
+        { type: "BTS", id: "LIST" },
+        { type: "BTS", id: "MY_LIST" },
+      ],
+    }),
+
+    // ----------------------------------------------
+    // UPDATE DRAFT + CAMERA SLOTS
+    // ----------------------------------------------
+
+    updateBtsDraft: builder.mutation<
+      ApiResponse<BtsRecord>,
+      {
+        code: number;
+        body: UpdateBtsDraftPayload;
+      }
+    >({
+      query: ({ code, body }) => ({
+        url: `/api/bts/${code}/draft`,
+        method: "PATCH",
+        body,
+      }),
+
+      invalidatesTags: (_result, _error, { code }) => [
+        { type: "BTS", id: code },
+        { type: "BTS", id: "LIST" },
+        { type: "BTS", id: "MY_LIST" },
+        { type: "BTS", id: "SUBMITTED_LIST" },
+      ],
+    }),
+
+    // ----------------------------------------------
+    // UPLOAD VIDEOS
+    // ----------------------------------------------
+
     uploadBtsVideos: builder.mutation<
-      ApiResponse<{ submissionCameraId: number; uploadedCount: number; videos: BtsVideoFile[] }>,
+      ApiResponse<{
+        submissionCameraId: number;
+        uploadedCount: number;
+        videos: BtsVideoFile[];
+      }>,
       UploadBtsVideosPayload
     >({
       query: ({ submissionCameraId, files }) => {
         const formData = new FormData();
-        files.forEach((file) => formData.append("videos", file, file.name));
+
+        files.forEach((file) => {
+          formData.append("videos", file, file.name);
+        });
+
         return {
           url: `/api/bts/camera-slots/${submissionCameraId}/videos`,
           method: "POST",
           body: formData,
         };
       },
-      invalidatesTags: [{ type: "BTS", id: "LIST" }, { type: "BTS", id: "MY_LIST" }],
+
+      invalidatesTags: ["BTS"],
     }),
 
-    getBtsByCode: builder.query<ApiResponse<BtsRecord>, number>({
-      query: (code) => ({ url: `/api/bts/${code}`, method: "GET" }),
-      providesTags: (_result, _error, code) => [{ type: "BTS", id: code }],
+    // ----------------------------------------------
+    // DELETE VIDEO
+    // ----------------------------------------------
+
+    deleteBtsVideo: builder.mutation<any, number>({
+      query: (videoCode) => ({
+        url: `/api/bts/videos/${videoCode}`,
+        method: "DELETE",
+      }),
+
+      invalidatesTags: ["BTS"],
     }),
+
+    // ----------------------------------------------
+    // SUBMIT
+    // ----------------------------------------------
 
     submitBts: builder.mutation<any, number>({
-      query: (code) => ({ url: `/api/bts/${code}/submit`, method: "PATCH" }),
+      query: (code) => ({
+        url: `/api/bts/${code}/submit`,
+        method: "PATCH",
+      }),
+
       invalidatesTags: (_result, _error, code) => [
         { type: "BTS", id: code },
         { type: "BTS", id: "LIST" },
@@ -340,20 +492,40 @@ export const btsApi = createApi({
       ],
     }),
 
-    deleteBtsVideo: builder.mutation<any, number>({
-      query: (videoCode) => ({ url: `/api/bts/videos/${videoCode}`, method: "DELETE" }),
-      invalidatesTags: ["BTS"],
+    // ----------------------------------------------
+    // DELETE BTS RECORD
+    // ----------------------------------------------
+
+    deleteBts: builder.mutation<ApiResponse<{code: number; deletedVideos: number; message: string; }>, number >({
+      query: (code) => ({
+        url: `/api/bts/${code}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: (_result, _error, code) => [
+        { type: "BTS", id: code },
+        { type: "BTS", id: "LIST" },
+        { type: "BTS", id: "MY_LIST" },
+        { type: "BTS", id: "SUBMITTED_LIST" },
+      ],
     }),
+
   }),
 });
+
+// --------------------------------------------------
+// EXPORT HOOKS
+// --------------------------------------------------
 
 export const {
   useGetAllBtsQuery,
   useGetMyBtsQuery,
   useGetSubmittedBtsQuery,
-  useCreateBtsDraftMutation,
-  useUploadBtsVideosMutation,
   useGetBtsByCodeQuery,
-  useSubmitBtsMutation,
+  useCreateBtsDraftMutation,
+  useUpdateBtsDraftMutation,
+  useUploadBtsVideosMutation,
   useDeleteBtsVideoMutation,
+  useSubmitBtsMutation,
+  useDeleteBtsMutation,
+  
 } = btsApi;

@@ -415,7 +415,7 @@ export default function BtsPage() {
         onAdd={() => router.push("/bts/add")}
         onArchiveSelected={handleArchiveSelected}
         isArchiving={isArchiving}
-        onView={(record) => router.push(`/bts/${record.Code}`)}
+        onView={(record) => router.push(`/bts/edit/${record.Code}`)}
       />
 
       <MotivationalPhrase

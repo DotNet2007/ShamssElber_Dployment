@@ -700,6 +700,7 @@ import {
 } from "../services/sectors-api";
 
 import { useGetViewerVideosQuery } from "../services/videos-api";
+import { useLazyGetRandomMotivationalPhraseQuery } from "../services/motivationalPhrases-api";
 
 // --------------------------------------------------
 // TYPES
@@ -796,6 +797,20 @@ export function useAddBts() {
 
   const isAdmin = user?.isAdmin === true;
 
+  // --------------------------------------------------
+  // MOTIVATIONAL PHRASE
+  // --------------------------------------------------
+
+  const [getRandomPhrase, { data: phraseResponse,  isFetching: isPhraseLoading, }] =
+    useLazyGetRandomMotivationalPhraseQuery();
+
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      void getRandomPhrase();
+    }
+  }, [authLoading, isAuthenticated, getRandomPhrase]);
+
+  const motivationalPhrase = phraseResponse?.data?.Phrase;
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
       router.replace("/sign-in");
@@ -1275,6 +1290,10 @@ export function useAddBts() {
     isAdmin,
     authLoading,
     isAuthenticated,
+
+    // Motivational phrase
+    motivationalPhrase,
+    isPhraseLoading,
 
     // Date
     date,
